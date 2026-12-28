@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Aim Peek Mobil - Telefonda oyna</title>
+<meta name="description" content="Aim Peek'in telefonda, tarayıcıda açılan ücretsiz küçük sürümü. iPhone ve Android'de indirmeden oyna.">
+<link rel="canonical" href="https://aimpeek.github.io/oyna/">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aim Peek">
+<meta name="theme-color" content="#07263a">
+<link rel="icon" type="image/png" href="../simge.png">
+<link rel="apple-touch-icon" href="../simge.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="oyun.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="hasar"></div>
+  <div id="durbun"></div>
+
+  <div id="hud" hidden>
+    <canvas id="radar" width="180" height="114"></canvas>
+    <div id="skor"><b id="skBiz">0</b><span id="sure">8:00</span><b id="skOnlar">0</b></div>
+    <div id="akis"></div>
+    <div id="art"><i></i><i></i><i></i><i></i></div>
+    <div id="isabet"></div>
+    <div id="can"><b>100</b><span><i></i></span></div>
+    <div id="mermi"><small></small><b>26</b><span>78</span></div>
+    <div id="haber"></div>
+    <div id="tuslar">
+      <div id="kol"><i></i></div>
+      <div class="pad ates" data-k="ates">ATEŞ</div>
+      <div class="pad ates2" data-k="ates">ATEŞ</div>
+      <div class="pad nisan" data-k="nisan">NİŞAN</div>
+      <div class="pad zipla" data-k="zipla">ZIPLA</div>
+      <div class="pad egil" data-k="egil">EĞİL</div>
+      <div class="pad doldur" data-k="doldur">DOLDUR</div>
+      <div class="pad silah" data-k="silah">SİLAH</div>
+    </div>
+    <button id="dur" aria-label="Durdur">II</button>
+  </div>
+
+  <section id="menu">
+    <div class="sol">
+      <h1>AIM PEEK</h1>
+      <div class="satir" data-ad="harita"><h2>Harita</h2><div></div></div>
+      <div class="satir" data-ad="mod"><h2>Mod</h2><div></div></div>
+      <div class="satir" data-ad="silah"><h2>Silah</h2><div></div></div>
+      <div class="satir" data-ad="zorluk"><h2>Botlar</h2><div></div></div>
+    </div>
+    <div class="sag">
+      <button id="ayarAc">Ayarlar</button>
+      <button id="oyna">OYNA</button>
+    </div>
+  </section>
+
+  <section id="pano" class="kutu" hidden>
+    <h2 id="panoBas"></h2>
+    <div id="panoIc"></div>
+    <div id="panoTus"></div>
+  </section>
+  <p id="hata" hidden></p>
+</div>
+<script src="motor.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>
