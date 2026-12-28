@@ -1,0 +1,11 @@
+{
+  "name": "Aim Peek Mobil",
+  "short_name": "Aim Peek",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07263a",
+  "theme_color": "#07263a",
+  "icons": [{ "src": "../simge.png", "sizes": "512x512", "type": "image/png" }]
+}
