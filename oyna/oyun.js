@@ -15,14 +15,15 @@ const SILAH = {
   kiymik:   { ad: "Kıymık", rol: "Bıçak", kafa: 150, govde: 55, bacak: 55, uzak: 0, hiz: 1.9, sarjor: 1, yedek: 0, dolum: 1, yuru: 6.4, zum: 1, bicak: true }
 };
 const ANA = ["tipi", "ruzgar", "buzul", "kartopu"];
-const MOD = { nefes: { ad: "Son Nefes", alt: "Herkes tek, 30 skor", hedef: 30, kisi: 8 }, takim: { ad: "Takım", alt: "5'e 5, 40 skor", hedef: 40, kisi: 10 } };
+const MOD = { nefes: { ad: "Son Nefes", tur: "Ölüm kalım", ton: "190,130,235", alt: "Herkes tek. 30 skora ilk ulaşan kazanır.", hedef: 30, kisi: 8 }, takim: { ad: "Takım", tur: "Hızlı maç", ton: "95,195,245", alt: "5'e 5. 40 skora ilk ulaşan takım kazanır.", hedef: 40, kisi: 10 } };
 const ZOR = { kolay: { ad: "Kolay", tepki: .8, sapma: .075, don: 3.2 }, orta: { ad: "Orta", tepki: .5, sapma: .045, don: 5 }, zor: { ad: "Zor", tepki: .28, sapma: .024, don: 8 } };
 const ADLAR = ["Kartal", "Poyraz", "Duman", "Şimşek", "Atmaca", "Pars", "Yıldız", "Kaya", "Fırat", "Doğan", "Tufan"];
 
 // ---------- kayit ----------
-const ayar = { harita: "zirve", mod: "nefes", silah: "tipi", zorluk: "kolay", hassas: 10, ses: 7, yardim: true };
+const NISANGAH = { beyaz: "#ffffff", turkuaz: "#00f5ff", yesil: "#52ff6b", sari: "#fff23d", kirmizi: "#ff4a3d", pembe: "#ff66dd", turuncu: "#ffa31f", mor: "#b874ff" };
+const ayar = { ad: "Sen", nisangah: "beyaz", harita: "zirve", mod: "nefes", silah: "tipi", zorluk: "kolay", hassas: 10, ses: 7, yardim: true };
 try { const k = JSON.parse(localStorage.getItem("aimpeek-mobil") || "{}"); for (const a in ayar) if (typeof k[a] === typeof ayar[a]) ayar[a] = k[a]; } catch {}
-if (!TEMA[ayar.harita]) ayar.harita = "zirve"; if (!MOD[ayar.mod]) ayar.mod = "nefes"; if (!ANA.includes(ayar.silah)) ayar.silah = "tipi"; if (!ZOR[ayar.zorluk]) ayar.zorluk = "kolay";
+ayar.ad = ayar.ad.trim().slice(0, 12) || "Sen"; if (!NISANGAH[ayar.nisangah]) ayar.nisangah = "beyaz"; if (!TEMA[ayar.harita]) ayar.harita = "zirve"; if (!MOD[ayar.mod]) ayar.mod = "nefes"; if (!ANA.includes(ayar.silah)) ayar.silah = "tipi"; if (!ZOR[ayar.zorluk]) ayar.zorluk = "kolay";
 const kaydet = () => { try { localStorage.setItem("aimpeek-mobil", JSON.stringify(ayar)); } catch {} };
 
 // ---------- ekran: dik tutulan telefonda oyun yan cevrilir ----------
@@ -34,6 +35,8 @@ function boyut() {
 }
 const yerel = t => donuk ? [t.clientY, innerWidth - t.clientX] : [t.clientX, t.clientY];
 addEventListener("resize", boyut); boyut();
+// Safari telefon cevrilince olcuyu gec bildirir: her karede yeniden bakilir
+let olcuW = innerWidth, olcuH = innerHeight; function olcuBak() { if (innerWidth === olcuW && innerHeight === olcuH) return; olcuW = innerWidth; olcuH = innerHeight; boyut(); kolYaz(); }
 
 // ---------- ses ----------
 const ses = {
@@ -263,13 +266,13 @@ function sahneCiz() {
     if (k === ben && durum !== "menu") continue; if (k.olu > 2.6) continue; const tur = ben && k !== ben ? (dost(k, ben) ? 7 : 6) : 2; askerCiz(k, tur);
     if (!k.olu) { const g = zemin(k.x, k.z, k.y); motor.ekle("leke", carp(yer(k.x, g + .025, k.z), [1.1,0,0,0, 0,.01,0,0, 0,0,1.1,0]), [0,0,0], 4); if (tur === 7) kutu(yer(k.x, k.y + 2.15, k.z), 0, 0, 0, .1, .1, .1, [.35,.7,1], 1, 0, "top"); }
   }
-  for (const i of izler) cubuk(BIRIM, i.a, i.b, .012, .012, [1, .88, .55], 1); for (const p of parcaciklar) kutu(yer(...p.p), 0, 0, 0, p.b, p.b, p.b, p.r);
+  if (durum === "menu") silahPanosu(); for (const i of izler) cubuk(BIRIM, i.a, i.b, .012, .012, [1, .88, .55], 1); for (const p of parcaciklar) kutu(yer(...p.p), 0, 0, 0, p.b, p.b, p.b, p.r);
   for (const d of delikler) kutu(yer(d.p[0] + d.n[0]*.004, d.p[1] + d.n[1]*.004, d.p[2] + d.n[2]*.004), 0, 0, 0, d.n[0] ? .01 : .07, d.n[1] ? .01 : .07, d.n[2] ? .01 : .07, [.12,.11,.1], 0, 0, "top");
 }
 
 // ---------- ekran yazilari ----------
 let hasarT = 0, isabetT = 0, haberT = 0;
-const yaz = (e, t) => { if (e.textContent !== t) e.textContent = t; }, E = Object.fromEntries(["hud","menu","pano","skBiz","skOnlar","sure","akis","art","isabet","can","mermi","haber","hasar","durbun","radar","kol"].map(i => [i, $("#" + i)]));
+const yaz = (e, t) => { if (e.textContent !== t) e.textContent = t; }, E = Object.fromEntries(["hud","menu","pano","skBiz","skOnlar","sure","akis","art","isabet","can","mermi","haber","hasar","durbun","radar","kol","lobAd","lobSilah"].map(i => [i, $("#" + i)]));
 const [canB, canI] = [E.can.querySelector("b"), E.can.querySelector("i")], [mAd, mB, mY] = E.mermi.children, artI = [...E.art.children], rc = E.radar.getContext("2d");
 function isabetGoster(k) { isabetT = 1; E.isabet.className = k ? "kafa" : ""; }
 function haber(t, s) { yaz(E.haber, t); haberT = s; }
@@ -290,12 +293,24 @@ function hudYaz(dt) {
 
 // ---------- mac akisi ----------
 function haritaAc() { harita = new Harita(ayar.harita); motor.haritaKur(harita); radarKur(); delikler = []; izler = []; parcaciklar = []; }
-const DURUS = { zirve: [35, 9.78], kum: [23, 29.78], liman: [21, 27.78] }; // sandiklarin on kenari
+const DURUS = { zirve: [33, 21.78], kum: [23, 29.78], liman: [21, 27.78] }; // sandiklarin on kenari
+// Bilgisayardaki lobide oldugu gibi askerin yaninda secili silahin panosu durur
+function panoYeri() { const [x, z] = DURUS[ayar.harita]; return zincir(yer(x + 1.2, 1.94, z - .5), donY(.12)); }
+function silahPanosu() {
+  const M = panoYeri(), dir = [.2,.19,.17], isik = [.35,.8,1]; for (const x of [-.45, .45]) kutu(M, x, -1.2, -.05, .07, 1.6, .06, dir); kutu(M, 0, 0, -.03, 1.46, .94, .06, dir); kutu(M, 0, 0, .004, 1.36, .84, .02, [.3,.34,.38]);
+  for (const y of [-.39, .39]) kutu(M, 0, y, .02, 1.3, .012, .01, isik, 1); const o = ben.s === "buzul" ? .98 : 1.25, orta = { tipi: -.19, ruzgar: -.11, buzul: -.26, kartopu: -.15 }[ben.s]; silahCiz(zincir(M, yer(orta * o, -.13, .1), [o,0,0,0, 0,o,0,0, 0,0,o,0], donY(PI / 2)), ben.s, 0);
+}
+function ekranda(p) { const v = p.map((a, i) => a - goz[i]), ic = a => v[0] * a[0] + v[1] * a[1] + v[2] * a[2], d = ic(kam.f) * kam.tanY; return [EN / 2 + ic(kam.s) / d * BOY_ / 2, BOY_ / 2 - ic(kam.u) / d * BOY_ / 2]; }
+function lobiYaz() {
+  const a = ekranda([ben.x, ben.y + 1.07, ben.z]), b = ekranda(nokta(panoYeri(), [-.63, .35, .02])); yaz(E.lobAd, ayar.ad); E.lobAd.style.transform = `translate(${a[0]}px,${Math.max(48, a[1] - 18)}px) translateX(-50%)`;
+  const w = SILAH[ben.s]; yaz(E.lobSilah.children[0], w.ad); yaz(E.lobSilah.children[1], w.rol); E.lobSilah.style.transform = `translate(${b[0]}px,${b[1]}px)`;
+}
+function ustYaz() { yaz($("#adYaz"), ayar.ad); const s = $("#sesAc"); yaz(s, ayar.ses ? "SES AÇIK" : "SES KAPALI"); s.classList.toggle("kapali", !ayar.ses); app.style.setProperty("--nisangah", NISANGAH[ayar.nisangah]); }
 function lobi() {
-  durum = "menu"; haritaAc(); ben = yeniKisi("Sen", 0, false); [ben.x, ben.z] = DURUS[ayar.harita]; ben.y = ayar.harita === "zirve" ? 1.14 : 1.09; ben.otur = true; ben.yaw = PI + .32; ben.s = ayar.silah; kisiler = [ben]; E.hud.hidden = E.pano.hidden = true; E.menu.hidden = false; E.hasar.style.opacity = 0; E.durbun.style.display = "none"; if (document.pointerLockElement) document.exitPointerLock();
+  durum = "menu"; haritaAc(); ustYaz(); ben = yeniKisi(ayar.ad, 0, false); [ben.x, ben.z] = DURUS[ayar.harita]; ben.y = ayar.harita === "zirve" ? 1.14 : 1.09; ben.otur = true; ben.yaw = PI + .32; ben.s = ayar.silah; kisiler = [ben]; E.hud.hidden = E.pano.hidden = true; E.menu.hidden = false; E.hasar.style.opacity = 0; E.durbun.style.display = "none"; if (document.pointerLockElement) document.exitPointerLock();
 }
 function basla() {
-  ses.ac(); haritaAc(); const m = MOD[ayar.mod], ad = [...ADLAR].sort(() => Math.random() - .5); puan = [0, 0]; zaman = 0; sure = 480; ben = yeniKisi("Sen", 0, false); kisiler = [ben];
+  ses.ac(); haritaAc(); const m = MOD[ayar.mod], ad = [...ADLAR].sort(() => Math.random() - .5); puan = [0, 0]; zaman = 0; sure = 480; ben = yeniKisi(ayar.ad, 0, false); kisiler = [ben];
   for (let i = 1; i < m.kisi; i++) kisiler.push(yeniKisi(ad[i - 1], ayar.mod === "takim" ? (i < 5 ? 0 : 1) : i, true));
   for (const k of kisiler) k.olu = 1; for (const k of kisiler) dog(k); E.akis.textContent = ""; E.menu.hidden = E.pano.hidden = true; E.hud.hidden = false; hasarT = 0; durum = "oyun"; haber(ayar.mod === "takim" ? "Mavi takımdasın, kırmızıları vur" : "Herkes rakip, 30 skora ulaş", 3);
 }
@@ -316,12 +331,12 @@ function bitir() {
 function ayarlar(geri) {
   const sayi = (ad, a, en, cok) => { const b = el("b", "", String(ayar[a])), ek = d => { ayar[a] = kisit(ayar[a] + d, en, cok); yaz(b, String(ayar[a])); kaydet(); ses.ac(); ses.tik(1600); }, x = el("button", "", "−"), y = el("button", "", "+"); x.setAttribute("aria-label", ad + " azalt"); y.setAttribute("aria-label", ad + " artır"); x.onclick = () => ek(-1); y.onclick = () => ek(1); return el("div", "ayar", el("span", "", ad), x, b, y); };
   const y = el("button", "genis", ayar.yardim ? "Açık" : "Kapalı"); y.onclick = () => { ayar.yardim = !ayar.yardim; yaz(y, ayar.yardim ? "Açık" : "Kapalı"); kaydet(); };
-  pano("Ayarlar", [sayi("Bakış hızı", "hassas", 3, 25), sayi("Ses", "ses", 0, 10), el("div", "ayar", el("span", "", "Nişan yardımı (dokunmatikte)"), y), el("p", "not", "iPhone'da tam ekran: Safari'de Paylaş'a bas, Ana Ekrana Ekle'yi seç, oyunu simgesinden aç.")], [["Tamam", geri || (() => { E.pano.hidden = true; }), true]]);
+  pano("Ayarlar", [sayi("Bakış hızı", "hassas", 3, 25), sayi("Ses", "ses", 0, 10), el("div", "ayar", el("span", "", "Nişan yardımı (dokunmatikte)"), y), el("p", "not", "iPhone'da tam ekran: Safari'de Paylaş'a bas, Ana Ekrana Ekle'yi seç, oyunu simgesinden aç.")], [["Tamam", geri || (() => { E.pano.hidden = true; ustYaz(); }), true]]);
 }
 function menuKur() {
-  const grup = { harita: Object.entries(TEMA).map(([k, v]) => [k, v.ad]), mod: Object.entries(MOD).map(([k, v]) => [k, v.ad, v.alt]), silah: ANA.map(k => [k, SILAH[k].ad, SILAH[k].rol]), zorluk: Object.entries(ZOR).map(([k, v]) => [k, v.ad]) };
-  for (const a in grup) { const d = $(`.satir[data-ad=${a}] div`); for (const [k, ad, alt] of grup[a]) { const b = el("button", "sec", ad); if (alt) b.append(el("small", "", alt)); b.setAttribute("aria-pressed", ayar[a] === k); b.onclick = () => { if (ayar[a] === k) return; ayar[a] = k; kaydet(); ses.ac(); ses.tik(1700); for (const x of d.children) x.setAttribute("aria-pressed", x === b); if (a === "harita") lobi(); if (a === "silah") ben.s = k; }; d.append(b); } }
-  $("#oyna").onclick = () => { basla(); kilitle(); }; $("#ayarAc").onclick = () => ayarlar(); $("#dur").onclick = duraklat;
+  const grup = { nisangah: Object.keys(NISANGAH).map(k => [k, ""]), harita: Object.entries(TEMA).map(([k, v]) => [k, v.ad]), mod: Object.entries(MOD).map(([k, v]) => [k, v.ad, v.alt]), silah: ANA.map(k => [k, SILAH[k].ad, SILAH[k].rol]), zorluk: Object.entries(ZOR).map(([k, v]) => [k, v.ad]) };
+  for (const a in grup) { const d = $(`.satir[data-ad=${a}] div`); for (const [k, ad, alt] of grup[a]) { const b = el("button", "sec", ad); if (alt) b.append(el("small", "", alt)); if (a === "nisangah") { b.style.setProperty("--renk", NISANGAH[k]); b.setAttribute("aria-label", "Nişangâh rengi " + k); } if (a === "mod") { const m = MOD[k]; b.prepend(el("em", "", m.tur)); b.style.setProperty("--ton", `rgb(${m.ton})`); b.style.setProperty("--ton1", `rgba(${m.ton},.06)`); b.style.setProperty("--ton2", `rgba(${m.ton},.34)`); } b.setAttribute("aria-pressed", ayar[a] === k); b.onclick = () => { if (ayar[a] === k) return; ayar[a] = k; kaydet(); ses.ac(); ses.tik(1700); for (const x of d.children) x.setAttribute("aria-pressed", x === b); if (a === "nisangah") ustYaz(); if (a === "harita") lobi(); if (a === "silah") ben.s = k; }; d.append(b); } }
+  $("#oyna").onclick = () => { basla(); kilitle(); }; $("#ayarAc").onclick = () => ayarlar(); let eskiSes = ayar.ses || 7; $("#sesAc").onclick = () => { if (ayar.ses) { eskiSes = ayar.ses; ayar.ses = 0; } else ayar.ses = eskiSes; kaydet(); ses.ac(); ses.tik(1600); ustYaz(); }; $("#adYaz").onclick = () => { const a = prompt("Adını yaz (en çok 12 harf)", ayar.ad); if (a === null) return; ayar.ad = a.trim().slice(0, 12) || "Sen"; ben.ad = ayar.ad; kaydet(); ustYaz(); }; $("#dur").onclick = duraklat;
 }
 
 // ---------- dokunma ----------
@@ -365,20 +380,21 @@ function adimla(dt) {
 }
 function kamera(dt) {
   let z = 1;
-  if (durum === "menu") { const [x, y] = DURUS[ayar.harita], s = Math.sin(zaman * .25) * .12; goz[0] = x - .95 + s; goz[1] = 1.62; goz[2] = y + 2.35; kam.yaw = -s * .3; kam.pitch = -.06; }
+  if (durum === "menu") { const [x, y] = DURUS[ayar.harita], s = Math.sin(zaman * .25) * .12; goz[0] = x + .67 + s; goz[1] = 1.58; goz[2] = y + 2.6; kam.yaw = -s * .3; kam.pitch = -.06; }
   else if (ben.olu) { goz[0] = ben.x; goz[1] = Math.max(.45, gozY(ben) - ben.olu * 2.6); goz[2] = ben.z; const k = ben.katil; if (k && k !== ben) kam.yaw += aciFark(Math.atan2(k.x - ben.x, -(k.z - ben.z)), kam.yaw) * Math.min(1, dt * 4); kam.pitch *= .95; }
   else { const e = kam.yaw, p = kam.pitch; goz[0] = ben.x; goz[1] = gozY(ben); goz[2] = ben.z; kam.yaw = ben.yaw; kam.pitch = ben.pitch + ben.tepme; z = 1 + (SILAH[ben.s].zum - 1) * ben.nisan; const o = Math.min(1, dt * 10); salX += (kisit(-aciFark(kam.yaw, e) * .5, -.05, .05) - salX) * o; salY += (kisit(-(kam.pitch - p) * .4, -.04, .04) - salY) * o; }
   kam.f = yonu(kam.yaw, kam.pitch); kam.s = [Math.cos(kam.yaw), 0, Math.sin(kam.yaw)]; const s = kam.s, f = kam.f; kam.u = [s[1]*f[2]-s[2]*f[1], s[2]*f[0]-s[0]*f[2], s[0]*f[1]-s[1]*f[0]]; kam.tanY = Math.min(.75, 1 / (EN / BOY_)) / z;
 }
 function kare(simdi) {
-  requestAnimationFrame(kare); const gecen = simdi - son; son = simdi; if (durum === "dur" || kopuk) return; const dt = kisit(gecen / 1000, 0, .1);
+  requestAnimationFrame(kare); olcuBak(); const gecen = simdi - son; son = simdi; if (durum === "dur" || kopuk) return; const dt = kisit(gecen / 1000, 0, .1);
   for (let k = dt; k > .0001; k -= 1 / 40) adimla(Math.min(k, 1 / 40));
   // Telefon yavaslarsa goruntu inceligi kendiliginden azalir
   if (gecen < 200) { kareT += gecen; if (++kareN >= 60) { const o = kareT / kareN; if (o > 24 && motor.kalite > .55) motor.kalite *= .87; else if (o < 17.5 && motor.kalite < 1) motor.kalite = Math.min(1, motor.kalite * 1.04); kareT = kareN = 0; } }
-  kamera(dt); motor.boyutla(EN, BOY_); motor.ciz(kam, sahneCiz, durum === "menu" ? null : eldeki); if (durum !== "menu") hudYaz(dt);
+  kamera(dt); motor.boyutla(EN, BOY_); motor.ciz(kam, sahneCiz, durum === "menu" ? null : eldeki); if (durum === "menu") lobiYaz(); else hudYaz(dt);
 }
-let kopuk = false;
+let kopuk = false, kareHata = 0;
 const hata = t => { const h = $("#hata"); h.textContent = t; h.hidden = false; };
 $("#c").addEventListener("webglcontextlost", e => { e.preventDefault(); kopuk = true; hata("Görüntü durdu. Sayfayı yenile."); });
 try { motor = new Motor($("#c")); menuKur(); lobi(); kolYaz(); addEventListener("resize", () => kolYaz()); requestAnimationFrame(kare); }
-catch (e) { console.error(e); hata("Oyun bu telefonda açılamadı. Telefonunu ve tarayıcını güncelleyip yeniden dene."); }
+catch (e) { console.error(e); hata("Oyun bu telefonda açılamadı. Bu yazının ekran resmini at. Sebep: " + String(e && e.message || e).slice(0, 200)); }
+addEventListener("error", e => { if (e.message && kareHata++ === 0) hata("Oyunda hata oldu. Bu yazının ekran resmini at. Sebep: " + e.message.slice(0, 200)); });
