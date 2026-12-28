@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aim Peek - Ücretsiz 5'e 5 taktik nişancı oyunu</title>
+<link rel="canonical" href="https://aimpeek.github.io/">
+<meta name="description" content="Aim Peek, bilgisayar için ücretsiz 5'e 5 taktik nişancı (FPS) oyunudur. Üç harita, dört mod, botlar ve arkadaşlarınla grup kodu. Resmî sayfa.">
+<meta property="og:title" content="Aim Peek">
+<meta property="og:description" content="Ücretsiz 5'e 5 taktik nişancı oyunu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aimpeek.github.io/">
+<meta property="og:site_name" content="Aim Peek">
+<meta property="og:image" content="https://aimpeek.github.io/kapak.png">
+<link rel="icon" type="image/png" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Aim Peek","url":"https://aimpeek.github.io/","image":"https://aimpeek.github.io/kapak.png","description":"Bilgisayar için ücretsiz 5'e 5 taktik nişancı oyunu.","genre":["FPS","Taktik nişancı"],"gamePlatform":"Windows PC","operatingSystem":"Windows 10, Windows 11","applicationCategory":"Game","playMode":["MultiPlayer","SinglePlayer"],"inLanguage":["tr","de","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+</script>
+<style>
+:root{color-scheme:light;--deniz:#0d4a68;--gece:#07263a;--kirec:#f4f1ea;--murekkep:#14242e;--mercan:#ff5f4f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--kirec);color:var(--murekkep);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2{font-family:"Arial Black","Archivo Black","Segoe UI Black",Arial,sans-serif;font-weight:900;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,48px)}
+h3{font-size:22px;margin:0 0 6px}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--mercan);outline-offset:4px}
+.bant{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.ic{max-width:1240px;margin:auto}
+.giris{position:relative;min-height:min(92vh,860px);display:flex;flex-direction:column;color:#fff;background:var(--gece) url(liman.jpg) 60% 40%/cover;isolation:isolate}
+.giris::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,24,38,.85),transparent 24%),linear-gradient(90deg,rgba(5,24,38,.88),rgba(5,24,38,.5) 48%,rgba(5,24,38,.05) 80%),linear-gradient(0deg,rgba(5,24,38,.75),transparent 40%)}
+nav{display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap;padding:20px max(5vw,18px)}
+nav img{width:44px;height:44px;border-radius:10px}
+nav b{margin-right:auto;font-size:19px}
+nav a{text-decoration:none;padding:10px 0}
+nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.soz{margin-top:auto;padding:48px max(5vw,18px) clamp(40px,6vw,80px)}
+.soz h1{font-size:clamp(52px,11vw,132px);letter-spacing:-.02em}
+.soz p{font-size:clamp(19px,2.2vw,24px);margin:16px 0 28px;max-width:32ch}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:12px 38px;border-radius:10px;background:var(--mercan);color:#1d0502;font-weight:800;font-size:21px;text-decoration:none}
+a.dugme:hover{background:#ff7a6c}
+.kucuk{font-size:15px;opacity:.9;margin-top:12px}
+.haritalar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+figure{margin:0;position:relative;overflow:hidden;border-radius:12px;background:var(--gece)}
+figure:first-child{grid-column:1/-1}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover}
+figure:first-child img{aspect-ratio:21/9;object-position:50% 60%}
+figcaption{position:absolute;inset:auto 0 0;padding:56px 22px 18px;color:#fff;background:linear-gradient(transparent,rgba(4,18,28,.88))}
+figcaption b{display:block;font-size:26px}
+.mavi{background:var(--deniz);color:#fff}
+.iki{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.iki>img{border-radius:12px}
+ul{list-style:none;margin:28px 0 0;padding:0}
+li{padding:14px 0;border-top:1px solid rgba(255,255,255,.25)}
+.tuslar{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 36px;margin:28px 0 0}
+.tuslar div{display:flex;gap:16px;align-items:center;padding:11px 0;border-top:1px solid #cfc9bc}
+kbd{font:700 15px/1 inherit;font-family:inherit;min-width:64px;text-align:center;padding:10px;border-radius:7px;background:#fff;box-shadow:0 3px 0 #bdb6a7}
+.indir{background:var(--gece);color:#fff}
+.indir .iki{align-items:start}
+ol{margin:0;padding-left:26px;font-size:18px}
+ol li{border:0;padding:7px 0 7px 6px}
+footer{background:var(--gece);color:#c9d8e1;padding:26px max(5vw,18px);border-top:1px solid #1e4358;font-size:15px}
+footer .ic{display:flex;flex-wrap:wrap;gap:8px 28px}
+@media(max-width:760px){.iki,.haritalar{grid-template-columns:minmax(0,1fr)}figure:first-child img{aspect-ratio:16/9}nav a{display:none}.giris{background-position:72% 40%}.giris::before{background:linear-gradient(0deg,rgba(5,24,38,.95),rgba(5,24,38,.35) 75%)}.dugme{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="giris">
+  <nav><img src="simge.png" alt="Aim Peek simgesi"><b>Aim Peek</b><a href="#haritalar">Haritalar</a><a href="#oyna">Nasıl oynanır</a><a href="#indir">İndir</a></nav>
+  <div class="soz">
+    <h1>Aim Peek</h1>
+    <p>Ücretsiz 5'e 5 taktik nişancı oyunu. Bombayı kur ya da çöz.</p>
+    <span class="indirme"></span>
+    <p class="kucuk">Windows 10 ve 11</p>
+  </div>
+</header>
+
+<main>
+<section class="bant" id="haritalar"><div class="ic">
+  <h2>Üç harita</h2>
+  <div class="haritalar">
+    <figure><img src="zirve.jpg" alt="Zirve haritası: karlı dağ köyü, taş kule ve pazar tezgâhı"><figcaption><b>Zirve</b>Karlı dağ köyü</figcaption></figure>
+    <figure><img src="kum.jpg" alt="Kum haritası: palmiyeli çöl kasabası" loading="lazy"><figcaption><b>Kum</b>Çöl kasabası</figcaption></figure>
+    <figure><img src="tersane.jpg" alt="Liman haritası: mavi duvarlı tersane" loading="lazy"><figcaption><b>Liman</b>Beyaz evler, ortada tersane</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="bant mavi"><div class="ic iki">
+  <img src="karakterler.jpg" alt="Ajan seçme ekranı: Ayla, Boran, Pus, Umay ve Tuna" loading="lazy">
+  <div>
+    <h2>Beş ajan, dört mod</h2>
+    <ul>
+      <li><b>Ajanlar:</b> Ayla, Boran, Pus, Umay ve Tuna</li>
+      <li><b>Modlar:</b> Serbest, Klasman, Fırtına ve Son Nefes</li>
+      <li><b>Arkadaşlarınla:</b> grup kodunu gönder, birlikte oyna</li>
+      <li><b>Tek başına:</b> boş yerleri botlar doldurur</li>
+      <li><b>Diller:</b> Türkçe, Almanca ve Fransızca</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="bant" id="oyna"><div class="ic">
+  <h2>Tuşlar</h2>
+  <div class="tuslar">
+    <div><kbd>W A S D</kbd>Yürü</div><div><kbd>Fare</kbd>Nişan al, ateş et</div><div><kbd>R</kbd>Şarjör değiştir</div><div><kbd>B</kbd>Silah al</div>
+    <div><kbd>4</kbd>Bomba kur ya da çöz</div><div><kbd>V</kbd>Takımla konuş</div><div><kbd>Enter</kbd>Takıma yaz</div><div><kbd>Tab</kbd>Skor</div><div><kbd>Esc</kbd>Menü, sustur, şikâyet et</div>
+  </div>
+</div></section>
+
+<section class="bant indir" id="indir"><div class="ic iki">
+  <div>
+    <h2>Aim Peek'i indir</h2>
+    <p style="margin:16px 0 26px">Ücretsiz. Hesap açman gerekmez, reklam yok.</p>
+    <span class="indirme"></span>
+    <p class="kucuk">Yaklaşık 400 MB. Windows 10 ya da 11 (64 bit) ve ekran kartı gerekir, 16 GB bellek önerilir. Oyunda silahlı çatışma, yazılı ve sesli sohbet vardır.</p>
+  </div>
+  <div>
+    <h3>Kurulum</h3>
+    <ol>
+      <li>Zip dosyasını indir.</li>
+      <li>Sağ tıkla, "Tümünü ayıkla" de.</li>
+      <li>Klasördeki <b>Aim Peek</b> dosyasına çift tıkla.</li>
+    </ol>
+    <p class="kucuk">Windows "bilinmeyen uygulama" uyarısı gösterebilir, çünkü oyunun ücretli yayıncı imzası henüz yok.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="ic"><span>Aim Peek, resmî sayfa</span><a href="gizlilik.html">Gizlilik</a></div></footer>
+
+<script>
+{
+  // Oyun dosyasının adresi buraya yazılır. Boşken düğme "yakında" der.
+  const INDIR = "";
+  for (const yer of document.querySelectorAll(".indirme")) {
+    const dugme = document.createElement(INDIR ? "a" : "span");
+    dugme.className = "dugme";
+    dugme.textContent = INDIR ? "Ücretsiz indir" : "İndirme yakında";
+    if (INDIR) dugme.href = INDIR;
+    yer.append(dugme);
+  }
+}
+</script>
+</body>
+</html>
