@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="../simge.png">
 <link rel="apple-touch-icon" href="../simge.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="oyun.css">
+<link rel="stylesheet" href="oyun.css?3">
 </head>
 <body>
 <div id="app">
@@ -45,16 +45,24 @@
   </div>
 
   <section id="menu">
-    <div class="sol">
+    <b id="lobAd"></b>
+    <div id="lobSilah"><b></b><small></small></div>
+    <header>
       <h1>AIM PEEK</h1>
-      <div class="satir" data-ad="harita"><h2>Harita</h2><div></div></div>
-      <div class="satir" data-ad="mod"><h2>Mod</h2><div></div></div>
-      <div class="satir" data-ad="silah"><h2>Silah</h2><div></div></div>
-      <div class="satir" data-ad="zorluk"><h2>Botlar</h2><div></div></div>
+      <button id="sesAc"></button>
+      <button id="ayarAc">AYARLAR</button>
+      <span>Adın</span>
+      <button id="adYaz" aria-label="Adını değiştir"></button>
+    </header>
+    <div class="orta">
+      <div class="satir" data-ad="nisangah"><h2>Nişangâh rengi</h2><div></div></div>
+      <div class="satir panel" data-ad="silah"><h2>SİLAHIN</h2><div></div></div>
     </div>
-    <div class="sag">
-      <button id="ayarAc">Ayarlar</button>
-      <button id="oyna">OYNA</button>
+    <div class="satir" data-ad="mod"><h2>OYUN MODU</h2><div></div></div>
+    <div class="alt">
+      <div class="satir" data-ad="harita"><h2>HARİTA</h2><div></div></div>
+      <div class="satir" data-ad="zorluk"><h2>BOTLAR</h2><div></div></div>
+      <button id="oyna">MAÇI BAŞLAT</button>
     </div>
   </section>
 
@@ -65,7 +73,7 @@
   </section>
   <p id="hata" hidden></p>
 </div>
-<script src="motor.js"></script>
-<script src="oyun.js"></script>
+<script src="motor.js?3"></script>
+<script src="oyun.js?3"></script>
 </body>
 </html>
