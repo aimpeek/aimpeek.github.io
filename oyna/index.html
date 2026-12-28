@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="../simge.png">
 <link rel="apple-touch-icon" href="../simge.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="oyun.css?3">
+<link rel="stylesheet" href="oyun.css?5">
 </head>
 <body>
 <div id="app">
@@ -31,6 +31,7 @@
     <div id="can"><b>100</b><span><i></i></span></div>
     <div id="mermi"><small></small><b>26</b><span>78</span></div>
     <div id="haber"></div>
+    <div id="davet" hidden><b></b><button>ARKADAŞ ÇAĞIR</button></div>
     <div id="tuslar">
       <div id="kol"><i></i></div>
       <div class="pad ates" data-k="ates">ATEŞ</div>
@@ -53,6 +54,7 @@
       <button id="ayarAc">AYARLAR</button>
       <span>Adın</span>
       <button id="adYaz" aria-label="Adını değiştir"></button>
+      <button id="alistir"><small>ALIŞTIRMA</small>BAŞLAT</button>
     </header>
     <div class="orta">
       <div class="satir" data-ad="nisangah"><h2>Nişangâh rengi</h2><div></div></div>
@@ -61,8 +63,8 @@
     <div class="satir" data-ad="mod"><h2>OYUN MODU</h2><div></div></div>
     <div class="alt">
       <div class="satir" data-ad="harita"><h2>HARİTA</h2><div></div></div>
-      <div class="satir" data-ad="zorluk"><h2>BOTLAR</h2><div></div></div>
-      <button id="oyna">MAÇI BAŞLAT</button>
+      <div class="satir"><h2>ARKADAŞINLA</h2><div><button id="odaKur" class="sec">ODA KUR</button><button id="kodGir" class="sec">KOD YAZ</button></div></div>
+      <button id="oyna">MAÇ BUL</button>
     </div>
   </section>
 
@@ -73,7 +75,8 @@
   </section>
   <p id="hata" hidden></p>
 </div>
-<script src="motor.js?3"></script>
-<script src="oyun.js?3"></script>
+<script src="motor.js?5"></script>
+<script src="oyun.js?5"></script>
+<script src="ag.js?5"></script>
 </body>
 </html>
