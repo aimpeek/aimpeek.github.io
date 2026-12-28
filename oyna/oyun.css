@@ -11,18 +11,44 @@ body{color:#fff;font:600 15px/1.2 "Avenir Next Condensed","Bahnschrift","Roboto 
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
-#menu{position:absolute;inset:0;display:flex;justify-content:space-between;padding:10px var(--yan) var(--alt);background:linear-gradient(90deg,rgba(4,22,35,.9),rgba(4,22,35,.72) 40%,transparent 62%)}
-.sol{width:min(54%,470px);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2.2vh,14px)}
-h1{font-size:clamp(30px,6vw,54px);font-weight:800;line-height:1;letter-spacing:.01em}
-.satir h2{font-size:14px;font-weight:600;color:#a9c6d6;margin-bottom:4px}
+/* Lobi: bilgisayardaki oyunun duzeni ve renkleri */
+#menu{--mavi:#5fc3f5;--kart:rgba(24,36,50,.86);position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:0 var(--yan) var(--alt)}
+#menu header{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 calc(-1*var(--yan));padding:3px var(--yan);background:var(--kart)}
+h1{margin-right:10px;font-size:27px;font-weight:600;line-height:1;color:var(--mavi);white-space:nowrap}
+#menu button{border-radius:0;background:rgba(120,138,154,.78);border-bottom:2px solid rgba(215,228,238,.65);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#menu header button{min-height:38px;padding:0 14px;font-size:14px;white-space:nowrap}
+#menu #sesAc{background:rgba(176,150,78,.85);border-color:#ffdc85}
+#menu #sesAc.kapali{background:rgba(120,138,154,.5)}
+#menu header span{margin-left:auto;font-size:13px;color:#a9bccb}
+#menu #adYaz{min-width:130px;max-width:170px;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:17px;background:rgba(8,14,21,.8);border-color:rgba(140,165,184,.6)}
+.satir h2{margin-bottom:3px;font-size:13px;font-weight:600;line-height:1;color:#e6eef4;text-shadow:0 0 3px #000,0 1px 2px #000}
 .satir div{display:flex;gap:6px}
-.sec{flex:1;min-height:42px;padding:4px 6px;border-radius:7px;background:rgba(160,205,230,.15);font-size:17px;line-height:1.05}
-.sec small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:2px}
-.sec[aria-pressed=true]{background:var(--kirec);color:var(--gece)}
-.sag{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
-#ayarAc{min-height:44px;padding:0 18px;border-radius:7px;background:rgba(4,22,35,.7);font-size:17px}
-#oyna,.ana{min-height:64px;padding:0 46px;border-radius:9px;background:var(--mercan);color:#1d0502;font-size:30px;font-weight:800}
-#oyna:active,.ana:active{background:#ff8274}
+.orta{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:flex-start}
+[data-ad=nisangah] div{display:grid;grid-template-columns:repeat(4,38px);gap:4px}
+#menu [data-ad=nisangah] .sec{min-height:36px;padding:0;background:var(--renk);border:3px solid rgba(10,18,26,.75)}
+#menu [data-ad=nisangah] .sec[aria-pressed=true]{background:var(--renk);border-color:#fff;outline:2px solid #123;outline-offset:-5px}
+.panel{width:27%;min-width:176px;max-width:270px;padding:8px;background:var(--kart)}
+.panel h2{margin-bottom:6px;font-size:15px}
+.panel div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sec{flex:1;min-height:44px;padding:2px 8px;font-size:17px;line-height:1.05;white-space:nowrap}
+.sec small{display:block;margin-top:2px;font-size:12px;font-weight:500;opacity:.9}
+#menu .sec[aria-pressed=true]{background:rgba(74,152,192,.92);border-color:#a5e3ff}
+#menu [data-ad=mod] .sec{position:relative;min-height:62px;padding:4px 12px;text-align:left;background:linear-gradient(var(--ton1),var(--ton1)),var(--kart);border:0;border-left:3px solid var(--ton);font-size:22px;text-transform:uppercase}
+#menu [data-ad=mod] .sec small{text-transform:none;white-space:normal;color:#c9d6df}
+[data-ad=mod] em{display:block;font-size:12px;font-style:normal;text-transform:none;color:var(--ton)}
+#menu [data-ad=mod] .sec[aria-pressed=true]{border-left-width:7px;background:linear-gradient(var(--ton2),var(--ton2)),var(--kart)}
+[data-ad=mod] .sec[aria-pressed=true]::after{content:"SEÇİLİ";position:absolute;right:10px;top:6px;font-size:12px}
+.alt{display:flex;align-items:flex-end;gap:14px}
+.alt .satir{flex:1.25}
+.alt .sec{padding:2px 4px;text-transform:uppercase}
+#menu #oyna{flex:1;min-width:170px;min-height:52px;padding:0 10px;background:rgba(74,152,192,.96);border-color:#a5e3ff;font-size:25px;font-weight:600;white-space:nowrap}
+#menu #oyna:active{background:#6cc0e8}
+#lobAd,#lobSilah{position:absolute;left:0;top:0;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none;white-space:nowrap}
+#lobAd{color:#ffd76a;font-size:16px}
+#lobSilah b{display:block;font-size:17px;line-height:1;color:var(--mavi);text-transform:uppercase}
+#lobSilah small{font-size:12px}
+.ana{min-height:64px;padding:0 46px;border-radius:9px;background:var(--mercan);color:#1d0502;font-size:30px;font-weight:800}
+.ana:active{background:#ff8274}
 
 .kutu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 2*var(--yan)));max-height:calc(100% - 16px);padding:14px 18px;border-radius:12px;background:rgba(5,25,39,.94);display:flex;flex-direction:column;gap:10px}
 .kutu>h2{font-size:26px;font-weight:800}
@@ -59,7 +85,7 @@ tr.ben td{color:#ffd166}
 #mermi span{font-size:16px;opacity:.8;margin-left:6px}
 #haber{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:22px;text-align:center;white-space:nowrap}
 #art{position:absolute;left:50%;top:50%}
-#art i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#art i{position:absolute;background:var(--nisangah,#fff);box-shadow:0 0 2px #000}
 #isabet{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;background:linear-gradient(45deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,#fff 47% 53%,transparent 53%);-webkit-mask:radial-gradient(circle,transparent 5px,#000 6px);mask:radial-gradient(circle,transparent 5px,#000 6px)}
 #isabet.kafa{filter:sepia(1) saturate(9) hue-rotate(-30deg)}
 #hasar{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse,transparent 48%,rgba(200,20,10,.75))}
