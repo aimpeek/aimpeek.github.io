@@ -142,7 +142,7 @@ footer .ic{display:flex;flex-wrap:wrap;gap:8px 28px}
   for (const yer of document.querySelectorAll(".indirme")) {
     const dugme = document.createElement(INDIR && !TELEFON ? "a" : "span");
     dugme.className = "dugme";
-    dugme.textContent = !INDIR ? "Ündirme yakında" : TELEFON ? "Bilgisayardan indir" : "Ücretsiz indir";
+    dugme.textContent = !INDIR ? "İndirme yakında" : TELEFON ? "Bilgisayardan indir" : "Ücretsiz indir";
     if (dugme.tagName === "A") dugme.href = INDIR;
     yer.append(dugme);
   }
