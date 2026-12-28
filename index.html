@@ -136,12 +136,14 @@ footer .ic{display:flex;flex-wrap:wrap;gap:8px 28px}
 <script>
 {
   // Oyun dosyasının adresi buraya yazılır. Boşken düğme "yakında" der.
-  const INDIR = "";
+  const INDIR = "https://github.com/aimpeek/aimpeek.github.io/releases/latest/download/AimPeek.zip";
+  // Oyun telefonda acilmaz: telefonda dugme dosyayi bosuna indirmesin.
+  const TELEFON = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   for (const yer of document.querySelectorAll(".indirme")) {
-    const dugme = document.createElement(INDIR ? "a" : "span");
+    const dugme = document.createElement(INDIR && !TELEFON ? "a" : "span");
     dugme.className = "dugme";
-    dugme.textContent = INDIR ? "Ücretsiz indir" : "İndirme yakında";
-    if (INDIR) dugme.href = INDIR;
+    dugme.textContent = !INDIR ? "Ündirme yakında" : TELEFON ? "Bilgisayardan indir" : "Ücretsiz indir";
+    if (dugme.tagName === "A") dugme.href = INDIR;
     yer.append(dugme);
   }
 }
