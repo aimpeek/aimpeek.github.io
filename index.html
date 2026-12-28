@@ -76,7 +76,7 @@ footer .ic{display:flex;flex-wrap:wrap;gap:8px 28px}
     <h1>Aim Peek</h1>
     <p>Ücretsiz 5'e 5 taktik nişancı oyunu. Bombayı kur ya da çöz.</p>
     <span class="indirme"></span>
-    <p class="kucuk">Windows 10 ve 11</p>
+    <p class="kucuk">Tam oyun: Windows 10 ve 11. Telefonda: tarayıcıda açılan <a href="oyna/">küçük sürüm</a>.</p>
   </div>
 </header>
 
@@ -137,13 +137,13 @@ footer .ic{display:flex;flex-wrap:wrap;gap:8px 28px}
 {
   // Oyun dosyasının adresi buraya yazılır. Boşken düğme "yakında" der.
   const INDIR = "https://github.com/aimpeek/aimpeek.github.io/releases/latest/download/AimPeek.zip";
-  // Oyun telefonda acilmaz: telefonda dugme dosyayi bosuna indirmesin.
+  // Windows dosyasi telefonda acilmaz: telefonda dugme tarayicida acilan kucuk surume goturur.
   const TELEFON = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   for (const yer of document.querySelectorAll(".indirme")) {
-    const dugme = document.createElement(INDIR && !TELEFON ? "a" : "span");
+    const dugme = document.createElement(INDIR || TELEFON ? "a" : "span");
     dugme.className = "dugme";
-    dugme.textContent = !INDIR ? "İndirme yakında" : TELEFON ? "Bilgisayardan indir" : "Ücretsiz indir";
-    if (dugme.tagName === "A") dugme.href = INDIR;
+    dugme.textContent = TELEFON ? "Telefonda oyna" : INDIR ? "Ücretsiz indir" : "İndirme yakında";
+    if (dugme.tagName === "A") dugme.href = TELEFON ? "oyna/" : INDIR;
     yer.append(dugme);
   }
 }
