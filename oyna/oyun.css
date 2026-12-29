@@ -116,7 +116,7 @@ tr.ben td{color:#ffd166}
 #can.az i{background:var(--mercan)}
 #mermi{display:none}
 #haber{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:22px;text-align:center;white-space:nowrap}
-#davet{position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;background:rgba(10,22,34,.8);font-size:15px;white-space:nowrap}
+#davet{position:absolute;right:calc(var(--yan) + 198px);top:60px;transform:none;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;background:rgba(10,22,34,.8);font-size:15px;white-space:nowrap}
 #davet button{min-height:38px;padding:0 12px;background:rgba(74,152,192,.96);font-size:14px;pointer-events:auto}
 #art{position:absolute;left:50%;top:50%}
 #art i{position:absolute;background:var(--nisangah,#fff);box-shadow:0 0 2px #000}
