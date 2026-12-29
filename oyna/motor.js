@@ -210,7 +210,7 @@ precision highp float; void main(){}`;
 
 class Motor {
   constructor(tuval) {
-    const gl = this.gl = tuval.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+    const gl = this.gl = tuval.getContext("webgl2");
     if (!gl) throw new Error("webgl2");
     this.tuval = tuval; this.kalite = 1;
     this.dunya = this.program(VS_DUNYA, FS_DUNYA); this.parca = this.program(VS_PARCA, FS_PARCA);

@@ -201,4 +201,4 @@ function agCagri() {
   const k = new URLSearchParams(location.search).get("oda"); if (k && /^[A-Za-z]{5}$/.test(k)) pano("Arkadaşın seni çağırıyor", [el("p", "not", "Oda kodu: " + k.toUpperCase())], [["Kapat", () => { E.pano.hidden = true; }], ["ODAYA GİR", () => odayaGir(k), true]]);
 }
 addEventListener("pagehide", () => agKapat());
-acilis(); agCagri();
+acilis().then(agCagri).catch(e => console.warn(e));

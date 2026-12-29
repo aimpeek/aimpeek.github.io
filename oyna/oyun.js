@@ -481,8 +481,18 @@ function kare(simdi) {
   kamera(dt); motor.boyutla(EN, BOY_); motor.ciz(kam, sahneCiz, durum === "menu" ? null : eldeki); if (durum !== "menu") hudYaz(dt); else if (model.hazir && !model.resim) { model.resim = true; resimleriCek(); ustYaz(); }
 }
 let kopuk = false, kareHata = 0;
-const hata = t => { const h = $("#hata"); h.textContent = t; h.hidden = false; };
-$("#c").addEventListener("webglcontextlost", e => { e.preventDefault(); kopuk = true; hata("Görüntü durdu. Sayfayı yenile."); });
-function acilis() { if (!GIYSI[ayar.giysi]) ayar.giysi = "kar"; if (!KASK[ayar.kask]) ayar.kask = "kask"; ayar.desen = desenTemiz(ayar.desen); try { motor = new Motor($("#c")); modelYukle().catch(e => console.warn("asker modeli", e)); menuKur(); lobi(); kolYaz(); tusYerles(); addEventListener("resize", () => kolYaz()); requestAnimationFrame(kare); }
+const hata = (t, ...ek) => { const h = $("#hata"), b = el("button", "", "YENİDEN DENE"); b.onclick = () => location.reload(); h.replaceChildren(el("div", "", el("p", "", t), ...ek, b)); h.hidden = false; };
+// Telefon 3B cizimi ilk istekte vermeyebilir (bellek dolu, cok sekme acik): hafifleyerek birkac kez istenir
+const bekleMs = ms => new Promise(r => setTimeout(r, ms));
+async function cizimAl(c) {
+  let neden = ""; c.addEventListener("webglcontextcreationerror", e => { neden = e.statusMessage || neden; });
+  for (let i = 0; i < 5; i++) { if (i) await bekleMs(500 * i); for (const o of [{ antialias: true, alpha: false, powerPreference: "high-performance" }, { antialias: false, alpha: false }, {}]) if (c.getContext("webgl2", o)) return ""; }
+  return "webgl2 yok, webgl " + (el("canvas").getContext("webgl") ? "var" : "yok") + (neden ? ", " + neden.slice(0, 120) : "");
+}
+$("#c").addEventListener("webglcontextlost", e => { e.preventDefault(); kopuk = true; hata("Görüntü durdu. Yeniden dene; yine olursa öteki sekmeleri kapat."); });
+async function acilis() { if (!GIYSI[ayar.giysi]) ayar.giysi = "kar"; if (!KASK[ayar.kask]) ayar.kask = "kask"; ayar.desen = desenTemiz(ayar.desen); const c = $("#c"); if (!c.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" })) {
+    const n = await cizimAl(c); if (n) { hata("Tarayıcı 3B görüntüyü açamadı.", el("p", "adim", "1. Öteki sekmeleri kapat, tarayıcıyı tamamen kapatıp yeniden aç."), el("p", "adim", "2. Olmazsa linki Safari'de aç."), el("p", "adim", "3. iPhone'da Kilitleme Modu açıksa oyun açılmaz."), el("p", "neden", n)); throw new Error(n); }
+  }
+  try { motor = new Motor(c); modelYukle().catch(e => console.warn("asker modeli", e)); menuKur(); lobi(); kolYaz(); tusYerles(); addEventListener("resize", () => kolYaz()); requestAnimationFrame(kare); }
 catch (e) { console.error(e); hata("Oyun bu telefonda açılamadı. Bu yazının ekran resmini at. Sebep: " + String(e && e.message || e).slice(0, 200)); } }
 addEventListener("error", e => { if (e.message && kareHata++ === 0) hata("Oyunda hata oldu. Bu yazının ekran resmini at. Sebep: " + e.message.slice(0, 200)); });
