@@ -215,7 +215,7 @@ class Motor {
     if (!gl) throw new Error("webgl2");
     this.tuval = tuval; this.kalite = 1;
     this.dunya = this.program(VS_DUNYA, FS_DUNYA); this.parca = this.program(VS_PARCA, FS_PARCA);
-    const ds = new Float32Array(192); DESEN.forEach((d, i) => { if (i) ds.set([...d[1], d[5], ...d[2], 0, ...d[3], 0, ...d[4]], i * 16); }); gl.uniform4fv(this.parca.u["DS[0]"], ds); this.desen = 0;
+    this.desenYukle(this.parca); this.desen = 0;
     this.gok = this.program(VS_GOK, FS_GOK); this.golge = this.program(VS_GOLGE, FS_GOLGE); this.pgolge = this.program(VS_PGOLGE, FS_GOLGE);
     const d = dokuUret(), t = this.doku = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, d.N, d.N, d.KAT);
@@ -226,6 +226,7 @@ class Motor {
     this.bosVao = gl.createVertexArray();
     this.yigin = { kutu: this.sekil(kutuSekli()), top: this.sekil(topSekli()), boru: this.sekil(boruSekli()), uzuv: this.sekil(uzuvSekli()), yumusak: this.sekil(kureselKutu(4, .5)), leke: this.sekil(kutuSekli()) };
   }
+  desenYukle(p) { const ds = new Float32Array(192); DESEN.forEach((d, i) => { if (i) ds.set([...d[1], d[5], ...d[2], 0, ...d[3], 0, ...d[4]], i * 16); }); this.gl.useProgram(p.p); this.gl.uniform4fv(p.u["DS[0]"], ds); }
   golgeYap(B) {
     const gl = this.gl, doku = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, doku); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, B, B);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -284,13 +285,14 @@ class Motor {
     this.SM2 = mat4Carp([1/R,0,0,0, 0,1/R,0,0, 0,0,-1/30,0, 0,0,-1,1], bakis(o.map((x, i) => x + g[i] * 30), s, u, f));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo2); gl.viewport(0, 0, 1024, 1024); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(this.pgolge.p); gl.uniformMatrix4fv(this.pgolge.u.VP, false, this.SM2); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
     if (this.kalite > .62) for (const ad of PARCALAR) { const y = this.yigin[ad]; if (y.n) { gl.bindVertexArray(y.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, y.kose, y.n); } }
-    if (this.kalite > .62 && this.askerler) this.askerler(true, this.SM2); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (this.kalite > .62) this.modeller(true, this.SM2); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   kopyalar(VP, goz, adlar) {
     const gl = this.gl; this.hazirla(this.parca, VP, goz);
     for (const ad of adlar) { const y = this.yigin[ad]; if (!y.n) continue; gl.bindVertexArray(y.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, y.kose, y.n); y.n = 0; }
     gl.bindVertexArray(null);
   }
+  modeller(...a) { if (this.askerler) this.askerler(...a); if (this.silahlar) this.silahlar(...a); }
   // kam: goz, s, u, f, tanY. elCiz: elde tutulan silahi yigina ekler
   ciz(kam, sahne, elCiz) {
     const gl = this.gl, W = this.tuval.width, H = this.tuval.height, oran = W / H, V = bakis(kam.goz, kam.s, kam.u, kam.f);
@@ -300,11 +302,11 @@ class Motor {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.doku); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.golgeDoku);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     if (!kam.sade) { this.hazirla(this.dunya, VP, kam.goz); gl.bindVertexArray(this.hVao); gl.drawArrays(gl.TRIANGLES, 0, this.hKose); }
-    this.kopyalar(VP, kam.goz, PARCALAR); if (this.askerler) this.askerler(false, VP, kam.goz, true); if (kam.sade) return;
+    this.kopyalar(VP, kam.goz, PARCALAR); this.modeller(false, VP, kam.goz, true); if (kam.sade) return;
     this.hazirla(this.gok, VP, kam.goz); const g = this.gok.u; gl.uniform3fv(g.S, kam.s.map(x => x * kam.tanY * oran)); gl.uniform3fv(g.U, kam.u.map(x => x * kam.tanY)); gl.uniform3fv(g.F, kam.f);
     gl.bindVertexArray(this.bosVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this.kopyalar(VP, kam.goz, ["leke"]); gl.depthMask(true); gl.disable(gl.BLEND);
-    if (elCiz) { gl.clear(gl.DEPTH_BUFFER_BIT); elCiz(); this.yukle(PARCALAR); const VE = mat4Carp(perspektif(.52, oran, .01, 10), V); this.kopyalar(VE, kam.goz, PARCALAR); if (this.askerler) this.askerler(false, VE, kam.goz, true); }
+    if (elCiz) { gl.clear(gl.DEPTH_BUFFER_BIT); elCiz(); this.yukle(PARCALAR); const VE = mat4Carp(perspektif(.52, oran, .01, 10), V); this.kopyalar(VE, kam.goz, PARCALAR); this.modeller(false, VE, kam.goz, true); }
   }
 }
 

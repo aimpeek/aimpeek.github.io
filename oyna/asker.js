@@ -16,12 +16,12 @@ void main(){ int a=int(k.x)*3,b=int(k.y)*3; vec4 x=mix(K[a],K[b],w),y=mix(K[a+1]
 const FS_ASKER = ORTAK + `in vec3 vP,vN,vL,vR; in float vA,vD; in float vT; uniform vec3 KA,KB,KC,TK; uniform vec4 TON; uniform float KAR;
 vec3 cevre(vec3 y){ return mix(YER*.55,mix(UFUK*UFUK*1.1,GOK*1.1,smoothstep(.15,.8,y.y)),smoothstep(-.12,.1,y.y)); }
 void main(){ float tur=floor(vT+.5),uz=length(vP-GOZ),yak=1.-smoothstep(3.,14.,uz); vec3 n=normalize(vN),g=normalize(GOZ-vP); vec2 q=vL.xy+vL.z*vec2(.83,.41);
- vec3 a=vR*vR; float pur=vD,ince=texture(T,vec3(q*15.,9.)).r,orta=texture(T,vec3(q*4.5+.31,8.)).r; bool kumas=tur==2.||pur>.72;
+ vec3 a=vR*vR; float pur=vD,ince=texture(T,vec3(q*15.,9.)).r,orta=texture(T,vec3(q*4.5+.31,8.)).r; bool el=tur==4.,kumas=tur==2.||pur>.72||el;
  if(tur==2.){ float e=orta-.5,b=texture(T,vec3(q*1.45,8.)).r+e*.34,c=texture(T,vec3(q*1.9+vec2(.37,.71),8.)).r+e*.42,d=texture(T,vec3(q*3.3+vec2(.13,.53),8.)).r+e*.3;
   vec3 m=mix(KA,KB,smoothstep(.515,.53,b)); m=mix(m,KC,smoothstep(.605,.62,c)); m=mix(m,KA*1.12,smoothstep(.655,.67,d)); a=m*a; }
  else if(tur==3.) a=TK*(.3+.9*a.r);
  if(tur!=1.){ float h=kumas?orta*.0045+ince*.0011:orta*.0008; vec3 x=dFdx(vP),y=dFdy(vP),r1=cross(y,n),r2=cross(n,x); float dt=dot(x,r1); n=normalize(abs(dt)*n-yak*sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)); }
- if(kumas) a*=(.74+.34*ince)*(.84+.32*orta); else if(tur!=1.) a*=.8+.4*orta;
+ if(el){ float ip=texture(T,vec3(q*46.,9.)).r,avuc=smoothstep(.50,.60,texture(T,vec3(q*3.1+.2,8.)).r); a=mix(vec3(.052,.050,.044),vec3(.030,.029,.027),avuc)*(.45+.85*ip)*(.65+.7*orta); } else if(kumas) a*=(.74+.34*ince)*(.84+.32*orta); else if(tur!=1.) a*=.8+.4*orta;
  float kar=KAR*smoothstep(.45,.95,n.y+(orta-.5)*1.1)*smoothstep(.45,.9,vA)*(tur==1.?0.:.62); a=mix(a,vec3(.72,.77,.84),kar);
  float ao=vA*vA*.55+vA*.45; vec3 c=isikla(a,n,vP,ao); vec3 y=reflect(-g,n),h=normalize(g+GUNES); float nv=max(dot(n,g),0.),fr=pow(1.-nv,5.),s=max(dot(n,GUNES),0.)>0.?golge(vP,n)*golge2(vP,n):0.;
  if(tur==1.){ vec3 cam=mix(vec3(.01,.012,.016),TK*.22,smoothstep(1.62,1.74,vL.y)); c=cam*(GOK+ISIK*.25*s)+cevre(y)*mix(TK*.7+.12,vec3(1.),fr)*(.22+.78*fr)+ISIK*s*(pow(max(dot(n,h),0.),420.)*5.+pow(max(dot(n,h),0.),40.)*.12); }
@@ -102,6 +102,6 @@ function resimleriCek() {
 }
 // Bir silahin desenli resmi; bir kez cizilir, saklanir
 function silahResmi(s, i) {
-  const ad = resimAdi(s, i); if (resimler[ad] || !model.hazir) return resimler[ad]; const o = { kivilcim: .06, kiymik: .1, tipi: .19, ruzgar: .11, buzul: .27, kartopu: .16 }[s];
-  return resimler[ad] = resimCek(M => silahCiz(zincir(M, donY(PI / 2), yer(0, -.05, o)), s, 0, 0, i), { buzul: 1.45, kivilcim: .5, kiymik: .5 }[s] || 1.15, 0, .31);
+  const ad = resimAdi(s, i); if (resimler[ad] || !model.hazir) return resimler[ad]; const o = { kivilcim: .035, kiymik: .045, tipi: .12, ruzgar: .04, buzul: .235, kartopu: .05 }[s];
+  return resimler[ad] = resimCek(M => silahCiz(zincir(M, donY(PI / 2), yer(0, -.05, o)), s, 0, 0, i), { buzul: 1.95, kivilcim: .5, kiymik: .5, ruzgar: 1.2 }[s] || 1.4, 0, .31);
 }
