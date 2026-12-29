@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="../simge.png">
 <link rel="apple-touch-icon" href="../simge.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="oyun.css?5">
+<link rel="stylesheet" href="oyun.css?6">
 </head>
 <body>
 <div id="app">
@@ -41,6 +41,8 @@
       <div class="pad egil" data-k="egil">EĞİL</div>
       <div class="pad doldur" data-k="doldur">DOLDUR</div>
       <div class="pad silah" data-k="silah">SİLAH</div>
+      <div class="pad don solaDon" data-k="donSol" aria-label="Sola dön"><i></i></div>
+      <div class="pad don sagaDon" data-k="donSag" aria-label="Sağa dön"><i></i></div>
     </div>
     <button id="dur" aria-label="Durdur">II</button>
   </div>
@@ -73,10 +75,14 @@
     <div id="panoIc"></div>
     <div id="panoTus"></div>
   </section>
+  <section id="duzen" hidden>
+    <p>Tuşu sürükle. Boyu için tuşa dokun, sonra − ya da + bas.</p>
+    <div><button id="tusKucul" aria-label="Küçült">−</button><button id="tusBuyut" aria-label="Büyüt">+</button><button id="tusSifirla">Sıfırla</button><button id="tusTamam">Tamam</button></div>
+  </section>
   <p id="hata" hidden></p>
 </div>
-<script src="motor.js?5"></script>
-<script src="oyun.js?5"></script>
-<script src="ag.js?5"></script>
+<script src="motor.js?6"></script>
+<script src="oyun.js?6"></script>
+<script src="ag.js?6"></script>
 </body>
 </html>
