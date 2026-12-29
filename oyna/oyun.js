@@ -21,7 +21,8 @@ const ADLAR = ["Kartal", "Poyraz", "Duman", "Şimşek", "Atmaca", "Pars", "Yıld
 
 // ---------- kayit ----------
 const NISANGAH = { beyaz: "#ffffff", turkuaz: "#00f5ff", yesil: "#52ff6b", sari: "#fff23d", kirmizi: "#ff4a3d", pembe: "#ff66dd", turuncu: "#ffa31f", mor: "#b874ff" };
-const ayar = { ad: "Sen", nisangah: "beyaz", harita: "zirve", mod: "nefes", silah: "tipi", zorluk: "kolay", hassas: 10, ses: 7, yardim: true, donus: 10, donTus: true, tus: {}, giysi: "kar", kask: "kask", desen: "000000", konusma: true };
+const ayar = { ad: "Sen", nisangah: "beyaz", harita: "zirve", mod: "nefes", silah: "tipi", zorluk: "kolay", hassas: 10, ses: 7, yardim: true, donus: 10, donTus: true, tus: {}, giysi: "kar", kask: "kask", desen: "000000", konusma: true, hafif: false };
+const enKalite = () => ayar.hafif ? .6 : 1; // hafif: golgesiz, dusuk cozunurluk, sade asker
 try { const k = JSON.parse(localStorage.getItem("aimpeek-mobil") || "{}"); for (const a in ayar) if (typeof k[a] === typeof ayar[a]) ayar[a] = k[a]; } catch {}
 if (!ayar.tus || Array.isArray(ayar.tus)) ayar.tus = {}; for (const a in ayar.tus) { const t = ayar.tus[a]; if (!Array.isArray(t) || t.length !== 3 || !t.every(Number.isFinite)) delete ayar.tus[a]; } ayar.ad = ayar.ad.trim().slice(0, 12) || "Sen"; if (!NISANGAH[ayar.nisangah]) ayar.nisangah = "beyaz"; if (!TEMA[ayar.harita]) ayar.harita = "zirve"; if (!MOD[ayar.mod]) ayar.mod = "nefes"; if (!ANA.includes(ayar.silah)) ayar.silah = "tipi"; if (!ZOR[ayar.zorluk]) ayar.zorluk = "kolay";
 let ag = null; // internet maci (ag.js)
@@ -395,8 +396,9 @@ function ayarlar(geri) {
   const y = el("button", "genis", ayar.yardim ? "Açık" : "Kapalı"); y.onclick = () => { ayar.yardim = !ayar.yardim; yaz(y, ayar.yardim ? "Açık" : "Kapalı"); kaydet(); };
   const d = el("button", "genis", ayar.donTus ? "Açık" : "Kapalı"), q = el("button", "genis", "Ayarla"); d.onclick = () => { ayar.donTus = !ayar.donTus; yaz(d, ayar.donTus ? "Açık" : "Kapalı"); kaydet(); tusYerles(); }; q.onclick = () => duzenAc(geri);
   const m = el("button", "genis", ayar.konusma ? "Açık" : "Kapalı"); m.onclick = () => { ayar.konusma = !ayar.konusma; yaz(m, ayar.konusma ? "Açık" : "Kapalı"); kaydet(); ses.ac(); };
+  const hf = el("button", "genis", ayar.hafif ? "Açık" : "Kapalı"); hf.onclick = () => { ayar.hafif = !ayar.hafif; motor.kalite = enKalite(); yaz(hf, ayar.hafif ? "Açık" : "Kapalı"); kaydet(); };
   const z = el("button", "genis", ZOR[ayar.zorluk].ad); z.onclick = () => { const a = Object.keys(ZOR); ayar.zorluk = a[(a.indexOf(ayar.zorluk) + 1) % a.length]; yaz(z, ZOR[ayar.zorluk].ad); kaydet(); };
-  pano("Ayarlar", [sayi("Kaydırma hızı", "hassas", 3, 25), sayi("Dönme tuşu hızı", "donus", 3, 25), el("div", "ayar", el("span", "", "Dönme tuşları"), d), el("div", "ayar", el("span", "", "Tuşların yeri ve boyu"), q), sayi("Ses", "ses", 0, 10), el("div", "ayar", el("span", "", "Oyuncuların konuşması"), m), el("div", "ayar", el("span", "", "Nişan yardımı (dokunmatikte)"), y), el("div", "ayar", el("span", "", "Alıştırma botları"), z), el("p", "not", "iPhone'da tam ekran: Safari'de Paylaş'a bas, Ana Ekrana Ekle'yi seç, oyunu simgesinden aç.")], [["Tamam", geri || (() => { E.pano.hidden = true; ustYaz(); }), true]]);
+  pano("Ayarlar", [sayi("Kaydırma hızı", "hassas", 3, 25), sayi("Dönme tuşu hızı", "donus", 3, 25), el("div", "ayar", el("span", "", "Dönme tuşları"), d), el("div", "ayar", el("span", "", "Tuşların yeri ve boyu"), q), sayi("Ses", "ses", 0, 10), el("div", "ayar", el("span", "", "Oyuncuların konuşması"), m), el("div", "ayar", el("span", "", "Nişan yardımı (dokunmatikte)"), y), el("div", "ayar", el("span", "", "Hafif görüntü (telefon zorlanırsa)"), hf), el("div", "ayar", el("span", "", "Alıştırma botları"), z), el("p", "not", "iPhone'da tam ekran: Safari'de Paylaş'a bas, Ana Ekrana Ekle'yi seç, oyunu simgesinden aç.")], [["Tamam", geri || (() => { E.pano.hidden = true; ustYaz(); }), true]]);
 }
 function menuKur() {
   for (const a in SEKME) { const b = el("button", "", SEKME[a][0]); b.dataset.s = a; b.onclick = () => { ses.ac(); ses.tik(1600); envanter(a); }; $("#sekmeler").append(b); } for (const b of document.querySelectorAll("#altMenu [data-s]")) b.onclick = () => { ses.ac(); ses.tik(1600); envanter(b.dataset.s); };
@@ -477,7 +479,7 @@ function kare(simdi) {
   requestAnimationFrame(kare); olcuBak(); const gecen = simdi - son; son = simdi; if (durum === "dur" || kopuk) return; const dt = kisit(gecen / 1000, 0, .1);
   for (let k = dt; k > .0001; k -= 1 / 40) adimla(Math.min(k, 1 / 40));
   // Telefon yavaslarsa goruntu inceligi kendiliginden azalir
-  if (gecen < 200) { kareT += gecen; if (++kareN >= 60) { const o = kareT / kareN; if (o > 24 && motor.kalite > .55) motor.kalite *= .87; else if (o < 17.5 && motor.kalite < 1) motor.kalite = Math.min(1, motor.kalite * 1.04); kareT = kareN = 0; } }
+  if (gecen < 200) { kareT += gecen; if (++kareN >= 60) { const o = kareT / kareN; if (o > 24 && motor.kalite > .55) motor.kalite *= .87; else if (o < 17.5 && motor.kalite < enKalite()) motor.kalite = Math.min(enKalite(), motor.kalite * 1.04); kareT = kareN = 0; } }
   kamera(dt); motor.boyutla(EN, BOY_); motor.ciz(kam, sahneCiz, durum === "menu" ? null : eldeki); if (durum !== "menu") hudYaz(dt); else if (model.hazir && !model.resim) { model.resim = true; resimleriCek(); ustYaz(); }
 }
 let kopuk = false, kareHata = 0;
@@ -486,13 +488,13 @@ const hata = (t, ...ek) => { const h = $("#hata"), b = el("button", "", "YENİDE
 const bekleMs = ms => new Promise(r => setTimeout(r, ms));
 async function cizimAl(c) {
   let neden = ""; c.addEventListener("webglcontextcreationerror", e => { neden = e.statusMessage || neden; });
-  for (let i = 0; i < 5; i++) { if (i) await bekleMs(500 * i); for (const o of [{ antialias: true, alpha: false, powerPreference: "high-performance" }, { antialias: false, alpha: false }, {}]) if (c.getContext("webgl2", o)) return ""; }
+  for (let i = 0; i < 5; i++) { if (i) await bekleMs(500 * i); for (const o of [{ antialias: !ayar.hafif, alpha: false, powerPreference: "high-performance" }, { antialias: false, alpha: false }, {}]) if (c.getContext("webgl2", o)) return ""; }
   return "webgl2 yok, webgl " + (el("canvas").getContext("webgl") ? "var" : "yok") + (neden ? ", " + neden.slice(0, 120) : "");
 }
-$("#c").addEventListener("webglcontextlost", e => { e.preventDefault(); kopuk = true; hata("Görüntü durdu. Yeniden dene; yine olursa öteki sekmeleri kapat."); });
-async function acilis() { if (!GIYSI[ayar.giysi]) ayar.giysi = "kar"; if (!KASK[ayar.kask]) ayar.kask = "kask"; ayar.desen = desenTemiz(ayar.desen); const c = $("#c"); if (!c.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" })) {
+$("#c").addEventListener("webglcontextlost", e => { e.preventDefault(); kopuk = true; if (document.visibilityState === "visible") { ayar.hafif = true; kaydet(); } hata("Görüntü durdu. Yeniden dene, oyun daha hafif görüntüyle açılacak.", el("p", "adim", "Yine açılmazsa tarayıcıyı tamamen kapatıp aç ya da telefonu yeniden başlat.")); });
+async function acilis() { if (!GIYSI[ayar.giysi]) ayar.giysi = "kar"; if (!KASK[ayar.kask]) ayar.kask = "kask"; ayar.desen = desenTemiz(ayar.desen); const c = $("#c"); if (!c.getContext("webgl2", { antialias: !ayar.hafif, alpha: false, powerPreference: "high-performance" })) {
     const n = await cizimAl(c); if (n) { hata("Tarayıcı 3B görüntüyü açamadı.", el("p", "adim", "1. Öteki sekmeleri kapat, tarayıcıyı tamamen kapatıp yeniden aç."), el("p", "adim", "2. Olmazsa linki Safari'de aç."), el("p", "adim", "3. iPhone'da Kilitleme Modu açıksa oyun açılmaz."), el("p", "neden", n)); throw new Error(n); }
   }
-  try { motor = new Motor(c); modelYukle().catch(e => console.warn("asker modeli", e)); menuKur(); lobi(); kolYaz(); tusYerles(); addEventListener("resize", () => kolYaz()); requestAnimationFrame(kare); }
+  try { motor = new Motor(c); motor.kalite = enKalite(); modelYukle().catch(e => console.warn("asker modeli", e)); menuKur(); lobi(); kolYaz(); tusYerles(); addEventListener("resize", () => kolYaz()); requestAnimationFrame(kare); }
 catch (e) { console.error(e); hata("Oyun bu telefonda açılamadı. Bu yazının ekran resmini at. Sebep: " + String(e && e.message || e).slice(0, 200)); } }
 addEventListener("error", e => { if (e.message && kareHata++ === 0) hata("Oyunda hata oldu. Bu yazının ekran resmini at. Sebep: " + e.message.slice(0, 200)); });

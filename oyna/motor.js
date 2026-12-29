@@ -153,9 +153,10 @@ uniform mat4 VP; out vec3 vP,vN,vU; out vec4 vR; void main(){ vP=p; vN=n; vU=u; 
 const FS_DUNYA = ORTAK + `in vec3 vP,vN,vU; in vec4 vR;
 vec3 kabart(vec3 n,float h,float k){ vec3 x=dFdx(vP),y=dFdy(vP),a=cross(y,n),b=cross(n,x); float d=dot(x,a); return normalize(abs(d)*n-k*sign(d)*(dFdx(h)*a+dFdy(h)*b)); }
 void main(){ float kat=floor(vU.z+.5),uz=length(vP-GOZ); vec4 t4=texture(T,vec3(vU.xy,kat)); vec3 t=t4.rgb; float ince=texture(T,vec3(vU.xy*5.3,9.)).r; float b=texture(T,vec3(vP.xz*.021+vP.y*.013,8.)).r; vec3 a=t*vR.rgb; a*=a*(.58+b*.72)*(.55+ince*.55); if(abs(vN.y)<.5) a*=mix(.62+b*.3,1.,smoothstep(0.,1.5+b,vP.y)); vec3 n=kabart(normalize(vN),t4.a*.034+ince*.007,1.25*(1.-smoothstep(10.,34.,uz))); vec3 c=isikla(a,n,vP,vR.a); vec3 h=normalize(normalize(GOZ-vP)+GUNES); if(kat==5.) c+=ISIK*.12*pow(max(dot(n,h),0.),24.); if(kat==1.) c+=ISIK*.05*pow(max(dot(n,h),0.),12.)*golge(vP,n); cik=vec4(son(c,vP),1.); }`;
+// Dikkat: shader'larda flat kullanma; iOS 18.5 oncesi iPhone'da 3B cizimi cokertiyor (WebKit 286297)
 const VS_PARCA = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=4) in vec4 a; layout(location=5) in vec4 b; layout(location=6) in vec4 c; layout(location=7) in vec4 r;
-uniform mat4 VP; out vec3 vP,vN,vL; flat out vec4 vR;
+uniform mat4 VP; out vec3 vP,vN,vL; out vec4 vR;
 void main(){ vec4 q=vec4(p,1.); vP=vec3(dot(a,q),dot(b,q),dot(c,q)); vec3 l=vec3(a.x*a.x+b.x*b.x+c.x*c.x,a.y*a.y+b.y*b.y+c.y*c.y,a.z*a.z+b.z*b.z+c.z*c.z)+1e-9;
  vec3 m=n/l; vN=vec3(dot(a.xyz,m),dot(b.xyz,m),dot(c.xyz,m)); vL=r.a>3.5&&r.a<4.5?p:p*sqrt(l); vR=r; gl_Position=VP*vec4(vP,1.); }`;
 // Silah desenleri (bilgisayar surumundeki liste): ad, renk, ikinci renk, isik, [isik gucu, puruz, olcek, akis], desen turu
@@ -167,7 +168,7 @@ const DESEN = [
   ["Yıldız Tozu", [.008,.01,.04], [.12,.02,.16], [1,.35,.85], [9,.18,8,.1], 5], ["Ejder", [.35,.012,.01], [.03,.005,.006], [1,.07,.03], [5,.25,8,0], 6]
 ];
 // Tur: 0 duz, 1 parlak, 2 kamuflaj, 3 metal, 4 yer golgesi, 6 dusman, 7 dost
-const FS_PARCA = ORTAK + `in vec3 vP,vN,vL; flat in vec4 vR; uniform vec4 DS[48]; uniform float ZAMAN;
+const FS_PARCA = ORTAK + `in vec3 vP,vN,vL; in vec4 vR; uniform vec4 DS[48]; uniform float ZAMAN;
 float hs(vec3 p){ p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
 float ns(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }
 vec2 desen(vec2 q,float tur,float olc,float mv){ vec2 r=q*olc*.06; float m,e=0.;

@@ -10,10 +10,10 @@ const GIYSI = { // uc kamuflaj rengi: zemin, leke, koyu leke
 const KASK = { kask: ["Kask", "kask", 0], siyah: ["Siyah kask", "kask", 1], kapuson: ["Kapüşon", "kapuson", 0], golge: ["Gölge", "kapuson", 1] };
 const VS_ASKER = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec2 t; layout(location=2) in vec3 n; layout(location=3) in float ao; layout(location=4) in vec3 r; layout(location=5) in uvec2 k; layout(location=6) in float w;
-uniform mat4 VP; uniform vec4 K[39]; out vec3 vP,vN,vL,vR; out float vA,vD; flat out float vT;
+uniform mat4 VP; uniform vec4 K[39]; out vec3 vP,vN,vL,vR; out float vA,vD; out float vT;
 void main(){ int a=int(k.x)*3,b=int(k.y)*3; vec4 x=mix(K[a],K[b],w),y=mix(K[a+1],K[b+1],w),z=mix(K[a+2],K[b+2],w),q=vec4(p/16000.,1.);
  vP=vec3(dot(x,q),dot(y,q),dot(z,q)); vN=vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)); vL=q.xyz; vR=r; vA=ao; vT=t.x; vD=t.y/255.; gl_Position=VP*vec4(vP,1.); }`;
-const FS_ASKER = ORTAK + `in vec3 vP,vN,vL,vR; in float vA,vD; flat in float vT; uniform vec3 KA,KB,KC,TK; uniform vec4 TON; uniform float KAR;
+const FS_ASKER = ORTAK + `in vec3 vP,vN,vL,vR; in float vA,vD; in float vT; uniform vec3 KA,KB,KC,TK; uniform vec4 TON; uniform float KAR;
 vec3 cevre(vec3 y){ return mix(YER*.55,mix(UFUK*UFUK*1.1,GOK*1.1,smoothstep(.15,.8,y.y)),smoothstep(-.12,.1,y.y)); }
 void main(){ float tur=floor(vT+.5),uz=length(vP-GOZ),yak=1.-smoothstep(3.,14.,uz); vec3 n=normalize(vN),g=normalize(GOZ-vP); vec2 q=vL.xy+vL.z*vec2(.83,.41);
  vec3 a=vR*vR; float pur=vD,ince=texture(T,vec3(q*15.,9.)).r,orta=texture(T,vec3(q*4.5+.31,8.)).r; bool kumas=tur==2.||pur>.72;
@@ -79,7 +79,7 @@ function askerYeni(k, tur, R0) {
   }
   const rahat = k.poz && k.s === "kiymik", S = TUTUS[k.s], alt = S.sol && k.s !== "kivilcim" && !k.dolum, solY = S.sol ? (k.dolum ? [0, -.1, -.1] : S.sol) : null, sag = nokta(G, sagBilek(k.s)), sol = solY ? nokta(G, topla(solY, alt ? BILEK.alt : [-BILEK.kabza[0], BILEK.kabza[1], BILEK.kabza[2]])) : rahat ? [-.29, hy - .06, -.05] : [-.24, hy + .2, -.24 + on];
   [[sag, [k.poz ? .9 : .75, -1, .25]], [sol, [-.75, -1, .1]]].forEach(([el, kutup], i) => { const D = DIN[i], om = nokta(T, D.omuz), di = eklem(om, el, .281, .27, kutup), o = 3 + i * 5; L[o] = kemik(T, D.omuz, D.dirsek, om, di); L[o+1] = kemik(T, D.dirsek, D.bilek, di, el, true); });
-  const uzak = Math.hypot(R[3] - goz[0], R[7] - goz[1], R[11] - goz[2]) > (k.poz ? 99 : 6.5) * (motor.kalite > .7 ? 1 : .6) ? "_uzak" : "", boya = boyaAl(k, tur), kask = KASK[k.kask] || KASK.kask, K = L.map(m => carp(R, m)), GR = carp(R, G), koy = (ad, M, b = boya) => model.sira.push({ ad: ad + uzak, K: M, boya: b });
+  const uzak = ayar.hafif || Math.hypot(R[3] - goz[0], R[7] - goz[1], R[11] - goz[2]) > (k.poz ? 99 : 6.5) * (motor.kalite > .7 ? 1 : .6) ? "_uzak" : "", boya = boyaAl(k, tur), kask = KASK[k.kask] || KASK.kask, K = L.map(m => carp(R, m)), GR = carp(R, G), koy = (ad, M, b = boya) => model.sira.push({ ad: ad + uzak, K: M, boya: b });
   koy("govde", K); koy(kask[1], K, kask[2] ? { ...boya, g: GIYSI.gece } : boya); silahCiz(GR, k.s, k.parla, 0, desenNo(k)); koy("el_kabza", [zincir(GR, yer(...S.sag), sagEl(k.s))]);
   if (alt) koy("el_alt", [carp(GR, yer(...S.sol))]); else if (solY) koy("el_kabza", [zincir(GR, yer(...solY), AYNA)]); else koy("el_kabza", [zincir(R, yer(...sol), rahat ? donX(-1.25) : BIRIM, yer(.031, .02, -.08), AYNA)]);
 }
