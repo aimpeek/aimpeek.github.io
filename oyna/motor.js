@@ -2,15 +2,15 @@
 // Aim Peek Mobil - cizim motoru: harita kurma, dokular, golge, kopya parcalar
 const HUCRE = 2;
 const TEMA = {
-  zirve: { ad: "Zirve", gunes: [-.45, .62, .64], isik: [2.5, 2.3, 2.1], gok: [.4, .5, .68], yer: [.26, .29, .35], ust: [.16, .36, .68], ufuk: [.72, .82, .93], sis: .006,
+  zirve: { ad: "Zirve", gunes: [-.45, .62, .64], isik: [2.5, 2.3, 2.1], gok: [.4, .5, .68], yer: [.26, .29, .35], ust: [.16, .36, .68], ufuk: [.72, .82, .93], sis: .0042,
     duvar: [.74, .68, .62], cephe: 2, zemin: [.93, .96, 1], cati: [.94, .97, 1], catiKat: 1, bulut: .5, dag: [.62, .7, .82], agac: "cam",
-    plan: ["##############################","#aa....BBBB........BBBB...bbb#","#aa....BBBB...c....BBBB...bbb#","#aa........................bb#","#....c......c....c......c....#","#..BBB...BBB......BBB...BBB..#","#..BBB...BBB..CC..BBB...BBB..#","#..BBB...BBB......BBB...BBB..#","#.............ww.............#","#......c..............c......#","###..BBBBB...c..c...BBBBB..###","###..BBBBB..........BBBBB..###","#.......C............C.......#","#...w.......BBBBBB.......w...#","#...........BBBBBB...........#","#..BBBB...c........c...BBBB..#","#..BBBB................BBBB..#","#.............cc.............#","##############################"] },
-  kum: { ad: "Kum", gunes: [.55, .6, .5], isik: [3.1, 2.6, 1.9], gok: [.34, .38, .45], yer: [.3, .23, .15], ust: [.16, .42, .74], ufuk: [.86, .82, .7], sis: .005,
+    plan: PLAN.zirve },
+  kum: { ad: "Kum", gunes: [.55, .6, .5], isik: [3.1, 2.6, 1.9], gok: [.34, .38, .45], yer: [.3, .23, .15], ust: [.16, .42, .74], ufuk: [.86, .82, .7], sis: .0036,
     duvar: [.96, .8, .56], cephe: 0, zemin: [.98, .82, .56], cati: [.9, .74, .5], catiKat: 1, bulut: .45, dag: [.86, .68, .44], agac: "palmiye",
-    plan: ["##############################","#aa.....c...........c.....bbb#","#aa..................C....bbb#","#aa..BBBB...BBBBBB...BBB..bbb#","#....BBBB...BBBBBB...BBB.....#","#....BBBB...BBBBBB...BBB..w..#","#..w............c............#","#......c...........c.........#","####...BBB..cc..BBB...c..#####","####...BBB......BBB......#####","#......BBB..CC..BBB..........#","#..c...................c.....#","#......w....cc....w..........#","#..BBBBB..........BBBBBB..c..#","#..BBBBB...c..c...BBBBBB.....#","#..BBBBB..........BBBBBB.....#","#.......C................C...#","#.............ww.............#","##############################"] },
-  liman: { ad: "Liman", gunes: [-.5, .66, -.55], isik: [2.8, 2.5, 2.1], gok: [.34, .43, .55], yer: [.22, .23, .24], ust: [.1, .38, .72], ufuk: [.74, .87, .94], sis: .005,
+    plan: PLAN.kum },
+  liman: { ad: "Liman", gunes: [-.5, .66, -.55], isik: [2.8, 2.5, 2.1], gok: [.34, .43, .55], yer: [.22, .23, .24], ust: [.1, .38, .72], ufuk: [.74, .87, .94], sis: .0036,
     duvar: [.98, .96, .92], cephe: 0, zemin: [.66, .67, .68], cati: [.86, .4, .27], catiKat: 4, bulut: .35, dag: [.35, .55, .6], agac: "vinc",
-    plan: ["##############################","#aa......MMM......MMM.....bbb#","#aa.......................bbb#","#aa..BBB....c....c...BBB..bbb#","#....BBB.............BBB.....#","#....BBB..M......M...BBB.....#","#..c......M..cc..M........c..#","#.........M......M...........#","#BBBBB.................BBBBB.#","#BBBBB..w..BBBBBB..w...BBBBB.#","#..........BBBBBB............#","#..c...MM..BBBBBB..MM....c...#","#............................#","#..BBBB...c...CC...c..BBBB...#","#..BBBB...............BBBB...#","#..BBBB....MMMMMMM....BBBB...#","#............................#","#......w.....cc......w.......#","##############################"] }
+    plan: PLAN.liman }
 };
 const BOY = { "#": 4.6, B: 5.6, K: 12.4, C: 2.2, c: 1.1, w: 1.1, M: 2.6 };
 
@@ -254,18 +254,29 @@ class Motor {
     for (let i = 0; i < 12; i++) v[o + i] = m[i]; v[o+12] = r[0]; v[o+13] = r[1]; v[o+14] = r[2]; v[o+15] = tur;
   }
   haritaKur(h) {
-    const gl = this.gl, v = haritaOrgu(h); this.tema = h.tema;
+    const gl = this.gl, { v, parca } = haritaOrgu(h); this.tema = h.tema; this.hParca = parca;
     if (this.hVao) { gl.deleteVertexArray(this.hVao); gl.deleteBuffer(this.hBuf); }
     this.hVao = gl.createVertexArray(); this.hBuf = gl.createBuffer(); this.hKose = v.length / 13;
     gl.bindVertexArray(this.hVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.hBuf); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
     [[0,3,0],[1,3,12],[2,3,24],[3,4,36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, o); });
     // Harita kipirdamaz: golgesi bir kez cizilir
     const L = Math.hypot(...h.tema.gunes), g = this.gunes = h.tema.gunes.map(x => x / L), f = g.map(x => -x), s0 = [-f[2], 0, f[0]], sl = Math.hypot(...s0), s = s0.map(x => x / sl);
-    const u = [s[1]*f[2]-s[2]*f[1], s[2]*f[0]-s[0]*f[2], s[0]*f[1]-s[1]*f[0]], o = [h.w * HUCRE / 2, 0, h.h * HUCRE / 2], goz = o.map((x, i) => x + g[i] * 60), R = 40; this.isikYon = { s, u, f, g };
-    this.SM = mat4Carp([1/R,0,0,0, 0,1/R,0,0, 0,0,-1/60,0, 0,0,-1,1], bakis(goz, s, u, f));
+    const u = [s[1]*f[2]-s[2]*f[1], s[2]*f[0]-s[0]*f[2], s[0]*f[1]-s[1]*f[0]], ic = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; this.isikYon = { s, u, f, g };
+    const kos = []; for (const x of [-1, h.w * HUCRE + 1]) for (const y of [0, 14]) for (const z of [-1, h.h * HUCRE + 1]) kos.push([x, y, z]); // golge alani haritaya tam oturur
+    const ara = e => { const d = kos.map(p => ic(p, e)), a = Math.min(...d), b = Math.max(...d); return [(a + b) / 2, (b - a) / 2]; }, [cs, rs] = ara(s), [cu, ru] = ara(u), [cg, rg] = ara(g), goz = [0,1,2].map(i => s[i]*cs + u[i]*cu + g[i]*(cg + rg + 1));
+    this.SM = mat4Carp([1/rs,0,0,0, 0,1/ru,0,0, 0,0,-1/(rg+1),0, 0,0,-1,1], bakis(goz, s, u, f));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 2048, 2048); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.golge.p); gl.uniformMatrix4fv(this.golge.u.VP, false, this.SM); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); gl.drawArrays(gl.TRIANGLES, 0, this.hKose); gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+  }
+  // Yalnizca kameranin gordugu harita parcalari cizilir
+  haritaCiz(kam, oran) {
+    const gl = this.gl, tx = kam.tanY * oran, c = 1 / Math.hypot(1, tx), si = tx * c; let ilk = -1, son = 0;
+    for (const p of this.hParca) {
+      if (p.r) { const dx = p.x - kam.goz[0], dy = 4 - kam.goz[1], dz = p.z - kam.goz[2], z = dx*kam.f[0] + dy*kam.f[1] + dz*kam.f[2], x = Math.abs(dx*kam.s[0] + dz*kam.s[2]); if (z < -p.r || x * c - z * si > p.r) continue; }
+      if (p.ilk === son && ilk >= 0) { son += p.adet; continue; } if (ilk >= 0) gl.drawArrays(gl.TRIANGLES, ilk, son - ilk); ilk = p.ilk; son = p.ilk + p.adet;
+    }
+    if (ilk >= 0) gl.drawArrays(gl.TRIANGLES, ilk, son - ilk);
   }
   boyutla(w, h) {
     const o = Math.min(devicePixelRatio || 1, 2) * this.kalite, W = Math.max(2, w * o | 0), H = Math.max(2, h * o | 0);
@@ -296,12 +307,12 @@ class Motor {
   // kam: goz, s, u, f, tanY. elCiz: elde tutulan silahi yigina ekler
   ciz(kam, sahne, elCiz) {
     const gl = this.gl, W = this.tuval.width, H = this.tuval.height, oran = W / H, V = bakis(kam.goz, kam.s, kam.u, kam.f);
-    const VP = mat4Carp(perspektif(kam.tanY, oran, .06, 260), V);
+    const VP = mat4Carp(perspektif(kam.tanY, oran, .06, 360), V);
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); sahne(); this.yukle([...PARCALAR, "leke"]); this.askerGolgesi(kam); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.golgeDoku2);
     gl.viewport(0, 0, W, H); gl.disable(gl.CULL_FACE); gl.depthMask(true); if (kam.sade) { gl.clearColor(...kam.sade, 1); gl.clear(gl.COLOR_BUFFER_BIT); } gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.doku); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.golgeDoku);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    if (!kam.sade) { this.hazirla(this.dunya, VP, kam.goz); gl.bindVertexArray(this.hVao); gl.drawArrays(gl.TRIANGLES, 0, this.hKose); }
+    if (!kam.sade) { this.hazirla(this.dunya, VP, kam.goz); gl.bindVertexArray(this.hVao); this.haritaCiz(kam, oran); }
     this.kopyalar(VP, kam.goz, PARCALAR); this.modeller(false, VP, kam.goz, true); if (kam.sade) return;
     this.hazirla(this.gok, VP, kam.goz); const g = this.gok.u; gl.uniform3fv(g.S, kam.s.map(x => x * kam.tanY * oran)); gl.uniform3fv(g.U, kam.u.map(x => x * kam.tanY)); gl.uniform3fv(g.F, kam.f);
     gl.bindVertexArray(this.bosVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -365,12 +376,15 @@ function haritaOrgu(h) {
   const TAS = t.cephe === 2 ? [.72,.74,.8] : [.86,.78,.66], MAVI = [[.25,.5,.75],[.8,.36,.24],[.85,.68,.25],[.3,.6,.5]];
   const dolu = (cx, cz) => h.yuk(cx, cz) > 1 ? 1 : 0, kose = (cx, cz) => 1 - .15 * Math.min(3, dolu(cx-1,cz-1) + dolu(cx,cz-1) + dolu(cx-1,cz) + dolu(cx,cz));
   // Uzaktaki zemin ve dag/kum tepeleri
-  dort([[-160,-.05,-160],[220,-.05,-160],[220,-.05,200],[-160,-.05,200]],[0,1,0],[[0,0],[60,0],[60,60],[0,60]],1,t.agac === "vinc" ? [.2,.48,.62] : t.zemin,DUZ);
-  for (let i = 0; i < 22; i++) { const a = i / 22 * 6.2832 + ras() * .2, R = 95 + ras() * 45; koni(W + Math.cos(a) * R, -2, D + Math.sin(a) * R, 26 + ras() * 24, t.agac === "cam" ? 26 + ras() * 28 : 9 + ras() * 10, 9, 8, t.dag.map(x => x * 1.35), 40); }
+  dort([[-240,-.05,-260],[360,-.05,-260],[360,-.05,340],[-240,-.05,340]],[0,1,0],[[0,0],[95,0],[95,95],[0,95]],1,t.agac === "vinc" ? [.2,.48,.62] : t.zemin,DUZ);
+  for (let i = 0; i < 22; i++) { const a = i / 22 * 6.2832 + ras() * .2, R = 65 + Math.max(W, 30) + ras() * 45; koni(W + Math.cos(a) * R, -2, D + Math.sin(a) * R, 26 + ras() * 24, t.agac === "cam" ? 26 + ras() * 28 : 9 + ras() * 10, 9, 8, t.dag.map(x => x * 1.35), 40); }
 
-  for (let cz = 0; cz < D; cz++) for (let cx = 0; cx < W; cx++) {
+  const parca = [], P = 10; let bas = 0; const kes = b => { const n = o.length / 13; if (n > bas) parca.push({ ...b, ilk: bas, adet: n - bas }); bas = n; }; kes({});
+  for (let Z0 = 0; Z0 < D; Z0 += P) for (let X0 = 0; X0 < W; X0 += P) { for (let cz = Z0; cz < Math.min(D, Z0 + P); cz++) for (let cx = X0; cx < Math.min(W, X0 + P); cx++) {
     const c = h.harf[cz * W + cx], y = h.yuk(cx, cz), x0 = cx * H, z0 = cz * H, x1 = x0 + H, z1 = z0 + H;
-    if (!y) { dort([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],[0,1,0],[[x0/7,z0/7],[x1/7,z0/7],[x1/7,z1/7],[x0/7,z1/7]],1,t.zemin,[kose(cx,cz),kose(cx+1,cz),kose(cx+1,cz+1),kose(cx,cz+1)]); continue; }
+    if (!y) { dort([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],[0,1,0],[[x0/7,z0/7],[x1/7,z0/7],[x1/7,z1/7],[x0/7,z1/7]],1,t.zemin,[kose(cx,cz),kose(cx+1,cz),kose(cx+1,cz+1),kose(cx,cz+1)]);
+      if (c === "1" || c === "2") for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) { const n = h.harf[(cz + dz) * W + cx + dx]; if (n === c || h.yuk(cx + dx, cz + dz)) continue; const q = .09; kutu(dx > 0 ? x1 - q : x0, .005, dz > 0 ? z1 - q : z0, dx < 0 ? x0 + q : x1, .025, dz < 0 ? z0 + q : z1, 9, [1, .5, .12], 3); } // bomba alaninin cizgisi
+      continue; }
     const bina = c === "#" || c === "B" || c === "K", sandik = c === "c" || c === "C", renk = MAVI[(cx * 7 + cz * 3) % 4];
     if (bina) dort([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],[0,1,0],[[x0/6,z0/6],[x1/6,z0/6],[x1/6,z1/6],[x0/6,z1/6]],1,t.cati,DUZ);
     if (sandik) { // sandiklar ust uste durur
@@ -396,6 +410,7 @@ function haritaOrgu(h) {
       if (c === "#" && sans > .9) levha(orta - .5, orta + .5, 1.6, 2.7, 6, [1,1,1]);
     }
   }
+  kes({ x: (X0 + P / 2) * H, z: (Z0 + P / 2) * H, r: 16 }); }
   // Binalarin catisi: kar ya da kiremit; col evinde korkuluk
   const al = new Uint8Array(W * D);
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
@@ -409,13 +424,13 @@ function haritaOrgu(h) {
       else { ucgen(A,E,p2,t.catiKat,t.cati,3); ucgen(A,p2,p1,t.catiKat,t.cati,3); ucgen(B,C,p2,t.catiKat,t.cati,3); ucgen(B,p2,p1,t.catiKat,t.cati,3); ucgen(A,B,p1,t.catiKat,t.cati,3); ucgen(E,C,p2,t.catiKat,t.cati,3); }
       if (ras() > .4) kutu(mx-.4, y, mz+en*.35, mx+.4, u+.7, mz+en*.35+.8, 2, TAS, 3); }
   }
-  // Duvarin disindaki agaclar ve vincler
-  for (let i = 0; i < 26; i++) {
+  // Duvarin disindaki agaclar ve vincler 
+  for (let i = 0; i < 26 * (W > 30 ? 2 : 1); i++) {
     const kenar = i % 4, s = ras(), x = kenar < 2 ? s * W * H : kenar === 2 ? -3 - ras() * 5 : W * H + 3 + ras() * 5, z = kenar < 2 ? (kenar ? -3 - ras() * 5 : D * H + 3 + ras() * 5) : s * D * H;
     if (t.agac === "cam") { const b = 6 + ras() * 4; kutu(x-.25,0,z-.25,x+.25,2,z+.25,7,[.8,.7,.6]); for (let k = 0; k < 4; k++) { koni(x, 1.2+k*b*.2, z, 2.5-k*.5, b*.36, 8, 9, [.2,.36,.27], 2); koni(x, 1.2+k*b*.2+b*.18, z, 1.27-k*.25, b*.185, 8, 9, [.95,1,1.05], 2); } }
     else if (t.agac === "palmiye") { const b = 6 + ras() * 3; for (let k = 0; k < 6; k++) kutu(x-.2+k*.06,k*b/6,z-.2,x+.2+k*.06,(k+1)*b/6,z+.2,9,k%2?[.62,.46,.3]:[.55,.4,.26],2);
       for (let k = 0; k < 9; k++) { const a = k/9*6.2832+s, q = (r, yy, w) => [x+.35+Math.cos(a+w)*r, b+yy, z+Math.sin(a+w)*r]; ucgen(q(.1,.1,0),q(1.5,.75,.2),q(1.5,.75,-.2),9,[.42,.62,.25],2); ucgen(q(1.5,.75,.2),q(1.5,.75,-.2),q(3,-.5,0),9,[.36,.55,.22],2); } }
     else if (i % 6 === 0) { const r = [.95,.55,.2]; kutu(x-.4,0,z-.4,x+.4,15,z+.4,9,r,2); kutu(x-6,14,z-.35,x+9,14.7,z+.35,9,r,2); kutu(x-6,12.8,z-.7,x-4,14,z+.7,9,[.5,.52,.55],2); kutu(x+6.9,8,z-.05,x+7,14,z+.05,9,[.2,.2,.2],2); }
   }
-  return new Float32Array(o);
+  kes({}); return { v: new Float32Array(o), parca };
 }

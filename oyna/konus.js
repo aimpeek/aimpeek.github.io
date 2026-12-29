@@ -3,7 +3,7 @@
 // Oyuncular yalnizca odayi kurana bagli oldugu icin sesleri o dagitir. Takim macinda ses takimda kalir.
 const konus = { acik: false, bekle: false, akis: null, kaynak: null, cik: null };
 const konusSes = () => { if (konus.cik) konus.cik.gain.value = ayar.konusma && ayar.ses ? 1.2 : 0; };
-const duyar = (a, b) => a && b && (ayar.mod !== "takim" || a.tk === b.tk);
+const duyar = (a, b) => a && b && (!takimMi() || a.tk === b.tk);
 
 // Yeni hat: karsidan gelen ses hazir olunca baglanir
 function konusHat(c) {
@@ -39,7 +39,7 @@ async function mikTus() {
     const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); konus.akis = s;
     if (ag !== a) return mikKapat(); // izin beklerken mactan cikilmis
     konus.acik = true; s.getAudioTracks()[0].onended = () => { mikKapat(); haber("Mikrofon kapandı", 2); }; ses.ac(); if (ag.sahip && ses.k) konus.kaynak = ses.k.createMediaStreamSource(s);
-    mikYaz(); konusKur(); if (!ag.sahip) ag.hat.yolla({ t: "m", a: 1 }); haber(ayar.mod === "takim" ? "Mikrofon açık, takımın seni duyar" : "Mikrofon açık, maçtakiler seni duyar", 2);
+    mikYaz(); konusKur(); if (!ag.sahip) ag.hat.yolla({ t: "m", a: 1 }); haber(takimMi() ? "Mikrofon açık, takımın seni duyar" : "Mikrofon açık, maçtakiler seni duyar", 2);
   } catch (e) { mikKapat(); haber(e.name === "NotAllowedError" ? "Mikrofona izin verilmedi" : "Mikrofon açılamadı", 2.5); } finally { konus.bekle = false; }
 }
 { const b = $("#mik"); b.addEventListener("touchend", e => { e.preventDefault(); mikTus(); }); b.onclick = mikTus; } // touchend: baska parmak ekrandayken de calisir

@@ -172,3 +172,18 @@ tr.ben td{color:#ffd166}
 #hata .adim{font-size:16px;text-align:left}
 #hata .neden{font-size:12px;opacity:.65}
 #hata button{min-height:48px;margin-top:4px;padding:0 24px;background:#ffc72e;color:#171204;font-size:20px;font-weight:700}
+/* Rekabet: tur bilgisi, A-B isaretleri, bomba tusu */
+#sure.tehlike{color:#ff6b5e}
+#turBilgi{position:absolute;left:50%;top:56px;transform:translateX(-50%);padding:1px 10px;background:rgba(8,14,20,.45);font-size:14px;white-space:pre;font-variant-numeric:tabular-nums}
+#alanlar div{position:absolute;left:0;top:0;text-align:center;line-height:1.1}
+#alanlar b{display:grid;place-items:center;width:28px;height:28px;margin:0 auto 2px;background:rgba(255,199,46,.9);color:#171204;font-size:19px;font-weight:800;text-shadow:none}
+#alanlar small{font-size:13px}
+#alanlar .bombaI b{width:auto;padding:0 8px;background:#ff4a3d;color:#fff;font-size:15px}
+#isle{position:absolute;left:50%;top:64%;width:210px;margin-left:-105px;text-align:center;font-size:16px}
+#isle i{display:block;height:8px;margin-top:5px;background:rgba(10,16,22,.6)}
+#isle u{display:block;height:100%;background:#ffc72e;transform-origin:0 0;transform:scaleX(0)}
+.bomba{width:74px;height:74px;right:calc(var(--yan) + 178px);bottom:calc(var(--alt) + 146px);border-width:2.5px;border-color:#ffc72e;align-content:center}
+#hud .bomba svg{width:32px;height:32px}
+.bomba b{font-size:15px;line-height:1}
+.secenek{flex-wrap:wrap}
+.secenek button{min-width:150px}
