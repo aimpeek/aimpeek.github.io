@@ -53,6 +53,7 @@ h1{margin-right:10px;font-size:27px;font-weight:600;line-height:1;color:var(--ma
 .ana:active{background:#ff8274}
 
 .kutu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 2*var(--yan)));max-height:calc(100% - 16px);padding:14px 18px;border-radius:12px;background:rgba(5,25,39,.94);display:flex;flex-direction:column;gap:10px}
+#panoIc{overflow-y:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .kutu>h2{font-size:26px;font-weight:800}
 #panoTus{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #panoTus button{min-height:46px;padding:0 20px;border-radius:8px;background:rgba(160,205,230,.18);font-size:18px}
@@ -105,6 +106,21 @@ tr.ben td{color:#ffd166}
 .egil{width:56px;height:56px;right:calc(var(--yan) + 78px);bottom:calc(var(--alt) - 8px)}
 .doldur{width:56px;height:56px;right:calc(var(--yan) + 162px);bottom:calc(var(--alt) + 34px);font-size:11px}
 .silah{width:52px;height:52px;right:calc(var(--yan) + 150px);bottom:calc(var(--alt) + 118px);font-size:12px}
+.don{width:60px;height:60px;bottom:calc(var(--alt) + 88px)}
+.solaDon{right:calc(var(--yan) + 296px)}
+.sagaDon{right:calc(var(--yan) + 226px)}
+.don i{width:0;height:0;border:12px solid transparent;border-right:17px solid #fff;margin-left:-15px}
+.sagaDon i{border-right:12px solid transparent;border-left:17px solid #fff;margin:0 -15px 0 0}
+/* Tus yerlesimi: tuslar suruklenir, geri kalan her sey saklanir */
+#duzen{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px;background:rgba(10,22,34,.92);z-index:3}
+#duzen p{font-size:14px;white-space:nowrap}
+#duzen div{display:flex;gap:8px}
+#duzen button{min-width:52px;min-height:42px;padding:0 14px;background:rgba(120,138,154,.78);font-size:18px}
+#duzen #tusTamam{background:rgba(74,152,192,.96)}
+.duzende #hud>*:not(#tuslar),.duzende #menu,.duzende #pano{display:none!important}
+.duzende #tuslar{display:block!important}
+.duzende .pad{pointer-events:auto;touch-action:none;background:rgba(0,20,34,.7)}
+.duzende .pad.secili{border:3px solid #ffd76a}
 #kol{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(0,20,34,.3);border:1.5px solid rgba(255,255,255,.25)}
 #kol i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:rgba(200,228,245,.5)}
 .fareli #tuslar{display:none}
