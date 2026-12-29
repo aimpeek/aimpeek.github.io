@@ -38,7 +38,7 @@ async function sinyal(konular, dinle, soru) {
 }
 // Iki telefon arasindaki hat: k onemli isler (sirali), h hizli konum bilgisi
 function hatKur(s, karsi) {
-  const pc = new RTCPeerConnection(AG.buz), c = { pc, karsi, kuyruk: [], no: 0, son: performance.now(), yolla(m, hizli) { const k = hizli ? c.h : c.k; if (k && k.readyState === "open" && (!hizli || k.bufferedAmount < 30000)) try { k.send(JSON.stringify(m)); } catch {} }, kapat() { c.bitti = true; try { pc.close(); } catch {} } };
+  const pc = new RTCPeerConnection(AG.buz), c = { pc, karsi, kuyruk: [], no: 0, son: performance.now(), yolla(m, hizli) { const k = hizli ? c.h : c.k; if (k && k.readyState === "open" && (!hizli || k.bufferedAmount < 30000)) try { k.send(JSON.stringify(m)); } catch {} }, kapat() { c.bitti = true; konusBirak(c); try { pc.close(); } catch {} } }; konusHat(c);
   pc.onicecandidate = e => { if (e.candidate) s.yolla("CANDIDATE", karsi, { aday: e.candidate.toJSON() }); };
   c.tarif = async t => { await pc.setRemoteDescription(t); for (const a of c.kuyruk.splice(0)) pc.addIceCandidate(a).catch(() => {}); };
   c.aday = a => { if (pc.remoteDescription) pc.addIceCandidate(a).catch(() => {}); else if (c.kuyruk.length < 40) c.kuyruk.push(a); };
@@ -54,18 +54,19 @@ function sahipDinle(tur, src, p) {
   c = hatKur(ag.s, src); ag.hatlar.set(src, c);
   c.pc.ondatachannel = e => c.kanal(e.channel, m => sahipAl(c, m));
   c.pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(c.pc.connectionState)) ayrildi(c); };
-  c.tarif(p.tarif).then(() => c.pc.createAnswer()).then(a => c.pc.setLocalDescription(a)).then(() => ag && ag.s.yolla("ANSWER", src, { tarif: c.pc.localDescription })).catch(() => ayrildi(c));
+  c.tarif(p.tarif).then(() => { c.sv = c.pc.getTransceivers().find(t => t.receiver.track.kind === "audio"); if (c.sv) c.sv.direction = "sendrecv"; return c.pc.createAnswer(); }).then(a => c.pc.setLocalDescription(a)).then(() => ag && ag.s.yolla("ANSWER", src, { tarif: c.pc.localDescription })).catch(() => ayrildi(c));
 }
 const yay = (m, haric, hizli) => { for (const c of ag.hatlar.values()) if (c.no && c !== haric) c.yolla(m, hizli); };
-const liste = () => kisiler.map(k => [k.no, k.ad, k.tk, k.skor, k.olum, k.olu ? 0 : 1, k.can]);
+const liste = () => kisiler.map(k => [k.no, k.ad, k.tk, k.skor, k.olum, k.olu ? 0 : 1, k.can, k.giysi, k.kask, k.desen]);
 const macBilgi = c => ({ t: "mac", no: c.no, harita: ayar.harita, mod: ayar.mod, sure, puan, l: liste() });
 function sahipAl(c, m) {
   if (!ag || c.bitti) return; const k = c.no && bul(c.no);
   if (m.t === "gir" && !c.no) {
-    c.no = ++ag.sayac; const a = kisiler.filter(b => !b.tk).length, y = uzakKisi(c.no, temizAd(m.ad), ayar.mod === "takim" ? (a > kisiler.length - a ? 1 : 0) : c.no); kisiler.push(y); c.yolla(macBilgi(c)); yay({ t: "l", l: liste() }, c); if (durum === "oyun") haber(y.ad + " geldi", 2); return;
+    c.no = ++ag.sayac; const a = kisiler.filter(b => !b.tk).length, y = uzakKisi(c.no, temizAd(m.ad), ayar.mod === "takim" ? (a > kisiler.length - a ? 1 : 0) : c.no); giydir(y, m.g, m.b, m.d); kisiler.push(y); c.yolla(macBilgi(c)); yay({ t: "l", l: liste() }, c); konusKur(); if (durum === "oyun") haber(y.ad + " geldi", 2); return;
   }
   if (!k) return;
   if (m.t === "d") durumAl(k, m.d);
+  else if (m.t === "m") { k.mik = !!m.a; konusKur(); }
   else if (m.t === "g") { canlan(k); yay({ t: "g", no: k.no }, c); }
   else if (m.t === "a") { const n = { t: "a", no: k.no, s: m.s | 0, u: m.u }; atisGoster(n); yay(n, c); }
   else if (m.t === "v") { // gelen hasar silahin verebileceginden cok olamaz
@@ -73,13 +74,14 @@ function sahipAl(c, m) {
 }
 function ayrildi(c) {
   if (!ag || !ag.hatlar.has(c.karsi)) return; ag.hatlar.delete(c.karsi); c.kapat(); const k = c.no && bul(c.no); if (!k) return;
-  kisiler = kisiler.filter(b => b !== k); yay({ t: "l", l: liste() }); if (durum === "oyun") haber(k.ad + " çıktı", 2);
+  kisiler = kisiler.filter(b => b !== k); yay({ t: "l", l: liste() }); konusKur(); if (durum === "oyun") haber(k.ad + " çıktı", 2);
 }
 function hasarVer(kim, k, g, kf) {
   if (durum !== "oyun" || !k || k.olu || kim.olu > .4 || kim === k || dost(kim, k) || zaman - k.dogum < 1.2) return; k.can -= g; const m = { t: k.can > 0 ? "c" : "o", no: k.no, kim: kim.no, can: Math.max(0, k.can), kf }; yay(m); hasarGoster(m);
 }
 
 // ---------- herkes ----------
+const giydir = (k, g, b, d) => { k.desen = desenTemiz(d); k.giysi = Object.hasOwn(GIYSI, g) ? g : "kar"; k.kask = Object.hasOwn(KASK, b) ? b : "kask"; };
 function uzakKisi(no, ad, tk) { const k = yeniKisi(ad, tk, false); k.no = no; k.uzak = true; k.olu = 9; k.h = null; return k; }
 function durumAl(k, d) {
   if (!Array.isArray(d) || d.length < 9 || k === ben) return; const b = d[5] | 0; k.h = { x: say(d[0], 0, 60), y: say(d[1], 0, 9), z: say(d[2], 0, 38), yaw: say(d[3], -1e4, 1e4), pitch: say(d[4], -1.5, 1.5), vx: say(d[7], -9, 9), vz: say(d[8], -9, 9) };
@@ -129,19 +131,19 @@ function uyeAl(m) {
 }
 function listeAl(l) {
   if (!Array.isArray(l)) return; const yeni = [];
-  for (const [no, ad, tk, skor, olum, canli, can] of l.slice(0, 12)) { let k = bul(no); if (!k) { k = uzakKisi(no, temizAd(ad), tk | 0); if (durum === "oyun" && ben && ben.no) haber(k.ad + " geldi", 2); if (canli) k.olu = 9; } k.tk = tk | 0; k.skor = skor | 0; k.olum = olum | 0; if (k !== ben && canli) k.can = say(can, 0, 100); yeni.push(k); }
+  for (const [no, ad, tk, skor, olum, canli, can, gi, ka, de] of l.slice(0, 12)) { let k = bul(no); if (!k) { k = uzakKisi(no, temizAd(ad), tk | 0); giydir(k, gi, ka, de); if (durum === "oyun" && ben && ben.no) haber(k.ad + " geldi", 2); if (canli) k.olu = 9; } k.tk = tk | 0; k.skor = skor | 0; k.olum = olum | 0; if (k !== ben && canli) k.can = say(can, 0, 100); yeni.push(k); }
   if (ben && yeni.includes(ben)) kisiler = yeni;
 }
 function macAc(m) {
   if (m) { ayar.harita = m.harita; ayar.mod = m.mod; } haritaAc(); zaman = 0; E.akis.textContent = ""; E.menu.hidden = E.pano.hidden = true; E.hud.hidden = false; hasarT = 0;
-  if (m) { const b = m.l.find(k => k[0] === ag.no); ben = yeniKisi(ayar.ad, b[2] | 0, false); ben.no = ag.no; kisiler = [ben]; sure = say(m.sure, 0, 999); puan = m.puan; durum = "oyun"; listeAl(m.l); }
-  else { sure = 480; puan = [0, 0]; if (!ben || !ben.no) { ben = yeniKisi(ayar.ad, ayar.mod === "takim" ? 0 : 1, false); ben.no = 1; kisiler = [ben]; } for (const k of kisiler) { k.skor = k.olum = 0; k.olu = 9; k.dogum = 0; } durum = "oyun"; }
+  if (m) { const b = m.l.find(k => k[0] === ag.no); ben = yeniKisi(ayar.ad, b[2] | 0, false); giydir(ben, ayar.giysi, ayar.kask, ayar.desen); ben.no = ag.no; kisiler = [ben]; sure = say(m.sure, 0, 999); puan = m.puan; durum = "oyun"; listeAl(m.l); }
+  else { sure = 480; puan = [0, 0]; if (!ben || !ben.no) { ben = yeniKisi(ayar.ad, ayar.mod === "takim" ? 0 : 1, false); giydir(ben, ayar.giysi, ayar.kask, ayar.desen); ben.no = 1; kisiler = [ben]; } for (const k of kisiler) { k.skor = k.olum = 0; k.olu = 9; k.dogum = 0; } durum = "oyun"; }
   dog(ben); haber(ayar.mod === "takim" ? (ben.tk ? "Kırmızı" : "Mavi") + " takımdasın" : "Herkes rakip, 30 skora ulaş", 3);
 }
 function agBitti() { // hakem sonucu duyurur, biraz sonra yeni mac acar
   if (!ag.sahip) return; yay({ t: "b", puan, l: liste() }); const a = ag; setTimeout(() => { if (ag !== a) return; const s = Object.keys(TEMA); if (!ag.kod) ayar.harita = s[(s.indexOf(ayar.harita) + 1) % s.length]; macAc(); for (const c of ag.hatlar.values()) if (c.no) c.yolla(macBilgi(c)); }, 9000);
 }
-function agKapat() { if (!ag) return; const a = ag; ag = null; ayar.harita = a.eski.harita; ayar.mod = a.eski.mod; a.s && a.s.kapat(); if (a.hat) a.hat.kapat(); for (const c of a.hatlar.values()) c.kapat(); $("#davet").hidden = true; }
+function agKapat() { if (!ag) return; const a = ag; ag = null; mikKapat(); ayar.harita = a.eski.harita; ayar.mod = a.eski.mod; a.s && a.s.kapat(); if (a.hat) a.hat.kapat(); for (const c of a.hatlar.values()) c.kapat(); $("#davet").hidden = true; }
 function koptu() { if (!ag) return; lobi(); pano("Bağlantı bitti", [el("p", "not", "Odayı kuran oyuncu çıktı ya da internet koptu.")], [["Lobiye dön", () => { E.pano.hidden = true; }], ["Yeni maç bul", () => macBul(), true]]); }
 
 // ---------- arama ve odalar ----------
@@ -159,9 +161,9 @@ function katil(odalar, s0) { // sirayla dener: "ok" | "dolu" | "yok"
     for (const o of odalar.slice(0, 4)) {
       s.tanit(o.kim, o.p); const d = await new Promise(async bitti => {
         const z = setTimeout(() => son("yok"), 10000); son = x => { son = () => {}; clearTimeout(z); if (x !== "ok") c.kapat(); bitti(x); }; const h = c = hatKur(s, o.kim); for (const [ad, op] of [["k", {}], ["h", { ordered: false, maxRetransmits: 0 }]]) h.kanal(h.pc.createDataChannel(ad, op), m => { if (ag && ag.hat === h) uyeAl(m); });
-        h.k.onopen = () => { if (a !== arama) return son("yok"); h.son = performance.now(); agKapat(); ag = yeniAg({ hat: h, s }); h.yolla({ t: "gir", ad: ayar.ad }); son("ok"); };
+        h.k.onopen = () => { if (a !== arama) return son("yok"); h.son = performance.now(); agKapat(); ag = yeniAg({ hat: h, s }); h.yolla({ t: "gir", ad: ayar.ad, g: ayar.giysi, b: ayar.kask, d: ayar.desen }); son("ok"); };
         h.k.onclose = () => { if (ag && ag.hat === h) koptu(); }; h.pc.onconnectionstatechange = () => { if (h.pc.connectionState === "failed") { son("yok"); if (ag && ag.hat === h) koptu(); } };
-        try { await h.pc.setLocalDescription(await h.pc.createOffer()); s.yolla("OFFER", o.kim, { tarif: h.pc.localDescription }); } catch { son("yok"); }
+        try { h.sv = h.pc.addTransceiver("audio", { direction: "sendrecv" }); await h.pc.setLocalDescription(await h.pc.createOffer()); s.yolla("OFFER", o.kim, { tarif: h.pc.localDescription }); } catch { son("yok"); }
       }); if (d === "ok") return d; if (a !== arama) break; sonuc = d;
     }
     s.kapat(); return sonuc;
@@ -193,7 +195,7 @@ async function odayaGir(kod) {
   try { if (navigator.share && giris.dokunma) await navigator.share({ title: "Aim Peek", text: ag.kod ? "Aim Peek odama gel. Kod: " + ag.kod : "Gel Aim Peek oynayalım", url }); else { await navigator.clipboard.writeText(url); haber("Link kopyalandı, arkadaşına gönder", 2.5); } } catch {}
 }
 function agMenu() {
-  $("#odaKur").onclick = () => { ses.ac(); odaKur(); }; $("#kodGir").onclick = () => { ses.ac(); const k = prompt("Arkadaşının 5 harfli oda kodunu yaz"); if (k) odayaGir(k); }; $("#davet button").onclick = davetEt;
+  $("#odaKur").onclick = () => { ses.ac(); odaKur(); }; $("#kodGir").onclick = () => { ses.ac(); kodYaz(); }; $("#davet button").onclick = davetEt;
 }
 function agCagri() {
   const k = new URLSearchParams(location.search).get("oda"); if (k && /^[A-Za-z]{5}$/.test(k)) pano("Arkadaşın seni çağırıyor", [el("p", "not", "Oda kodu: " + k.toUpperCase())], [["Kapat", () => { E.pano.hidden = true; }], ["ODAYA GİR", () => odayaGir(k), true]]);

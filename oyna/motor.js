@@ -12,7 +12,10 @@ const TEMA = {
     duvar: [.98, .96, .92], cephe: 0, zemin: [.66, .67, .68], cati: [.86, .4, .27], catiKat: 4, bulut: .35, dag: [.35, .55, .6], agac: "vinc",
     plan: ["##############################","#aa......MMM......MMM.....bbb#","#aa.......................bbb#","#aa..BBB....c....c...BBB..bbb#","#....BBB.............BBB.....#","#....BBB..M......M...BBB.....#","#..c......M..cc..M........c..#","#.........M......M...........#","#BBBBB.................BBBBB.#","#BBBBB..w..BBBBBB..w...BBBBB.#","#..........BBBBBB............#","#..c...MM..BBBBBB..MM....c...#","#............................#","#..BBBB...c...CC...c..BBBB...#","#..BBBB...............BBBB...#","#..BBBB....MMMMMMM....BBBB...#","#............................#","#......w.....cc......w.......#","##############################"] }
 };
-const BOY = { "#": 4.6, B: 5.6, C: 2.2, c: 1.1, w: 1.1, M: 2.6 };
+const BOY = { "#": 4.6, B: 5.6, K: 12.4, C: 2.2, c: 1.1, w: 1.1, M: 2.6 };
+
+// Lobi avlusu: arkada kuleli yapi, onu acik meydan
+const LOBI = ["##############################","#.........KK......KK.........#","#...BBBBBBKKBB..BBKKBBBBBB...#","#...BBBBBBKKBB..BBKKBBBBBB...#","#.........KK......KK.........#","#..KK....................KK..#","#..KK....................KK..#","#BBBB.........cc.........BBBB#","#BBBB....................BBBB#","#BBBB..................C.BBBB#","#.......................cc...#","#............................#","#............................#","#............................#","#............................#","#............................#","#............................#","#............................#","##############################"];
 
 // ---------- kucuk matris: 12 sayi, satir satir ----------
 const BIRIM = [1,0,0,0, 0,1,0,0, 0,0,1,0];
@@ -43,8 +46,8 @@ function perspektif(tanY, oran, n, f) { return [1/(tanY*oran),0,0,0, 0,1/tanY,0,
 
 // ---------- harita verisi ----------
 class Harita {
-  constructor(anahtar) {
-    this.tema = TEMA[anahtar]; const p = this.tema.plan;
+  constructor(anahtar, lobi) {
+    this.tema = lobi ? { ...TEMA[anahtar], plan: LOBI, gunes: [-.5, .5, .62] } : TEMA[anahtar]; const p = this.tema.plan;
     this.w = p[0].length; this.h = p.length;
     this.harf = p.join(""); this.boy = Float32Array.from(this.harf, c => BOY[c] || 0);
     this.a = []; this.b = []; this.bos = [];
@@ -155,21 +158,43 @@ layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=4) i
 uniform mat4 VP; out vec3 vP,vN,vL; flat out vec4 vR;
 void main(){ vec4 q=vec4(p,1.); vP=vec3(dot(a,q),dot(b,q),dot(c,q)); vec3 l=vec3(a.x*a.x+b.x*b.x+c.x*c.x,a.y*a.y+b.y*b.y+c.y*c.y,a.z*a.z+b.z*b.z+c.z*c.z)+1e-9;
  vec3 m=n/l; vN=vec3(dot(a.xyz,m),dot(b.xyz,m),dot(c.xyz,m)); vL=r.a>3.5&&r.a<4.5?p:p*sqrt(l); vR=r; gl_Position=VP*vec4(vP,1.); }`;
+// Silah desenleri (bilgisayar surumundeki liste): ad, renk, ikinci renk, isik, [isik gucu, puruz, olcek, akis], desen turu
+const DESEN = [
+  ["Standart"],
+  ["Köz", [.025,.02,.02], [.12,.035,.015], [1,.25,.03], [9,.75,7,.12], 0], ["Kristal", [.35,.62,.75], [.75,.9,.95], [.15,.75,1], [3,.12,5,0], 0], ["Obsidyen", [.008,.006,.014], [.03,.015,.06], [.5,.12,1], [7,.1,3.5,.05], 0],
+  ["Bakır Çark", [.42,.15,.05], [.5,.32,.09], [1,.7,.2], [.6,.32,9,0], 0], ["Kutup Işığı", [.01,.03,.09], [.02,.16,.16], [.1,1,.5], [6,.22,2.5,.35], 0], ["Kaplan", [.75,.22,.02], [.012,.01,.01], [1,.42,.04], [.5,.4,6,0], 1],
+  ["Petek", [.7,.42,.02], [.02,.016,.01], [1,.8,.05], [2,.3,7,0], 2], ["Dijital", [.03,.07,.03], [.12,.2,.06], [.35,1,.15], [3,.5,8,0], 3], ["Dalga", [.01,.06,.2], [.4,.62,.68], [.2,.95,.85], [2,.2,5,.25], 4],
+  ["Yıldız Tozu", [.008,.01,.04], [.12,.02,.16], [1,.35,.85], [9,.18,8,.1], 5], ["Ejder", [.35,.012,.01], [.03,.005,.006], [1,.07,.03], [5,.25,8,0], 6]
+];
 // Tur: 0 duz, 1 parlak, 2 kamuflaj, 3 metal, 4 yer golgesi, 6 dusman, 7 dost
-const FS_PARCA = ORTAK + `in vec3 vP,vN,vL; flat in vec4 vR;
+const FS_PARCA = ORTAK + `in vec3 vP,vN,vL; flat in vec4 vR; uniform vec4 DS[48]; uniform float ZAMAN;
+float hs(vec3 p){ p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+float ns(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }
+vec2 desen(vec2 q,float tur,float olc,float mv){ vec2 r=q*olc*.06; float m,e=0.;
+ if(tur>5.5){ vec2 p=r*1.5; float s=floor(p.y),y=p.y-s,f=fract(p.x+.5*mod(s,2.))-.5,d=length(vec2(f,y*.5)); if(d>=.5) d=length(vec2(abs(f)-.5,(y-1.)*.5)); m=smoothstep(.12,.48,d); e=smoothstep(.43,.49,d)*.7; }
+ else if(tur>4.5){ vec2 p=r*2.,c=floor(p); float a=hs(vec3(c,2)); vec2 o=.25+.5*vec2(hs(vec3(c,4)),hs(vec3(c,6))); m=smoothstep(.35,.75,ns(vec3(r*.5,mv+3.))); e=(1.-smoothstep(.02,.05+.13*a,length(fract(p)-o)))*step(.45,a)*(.65+.35*sin(mv*20.+a*40.)); }
+ else if(tur>3.5){ float v=.5+.5*sin((r.y*1.1+ns(vec3(r*.8,mv))*3.)*6.2832); m=smoothstep(.55,.8,v); e=clamp(1.-abs(v-.62)*14.,0.,1.)*.6; }
+ else if(tur>2.5){ vec2 c=floor(r*2.5); float n=ns(vec3(c*.42,3))*.75+hs(vec3(c,8))*.25; m=n>.62?1.:(n>.45?.45:0.); e=step(.93,hs(vec3(c,12))); }
+ else if(tur>1.5){ vec2 s=vec2(1.,1.7320508),a=(fract(r/s)-.5)*s,b=(fract(r/s+.5)-.5)*s,g=dot(a,a)<dot(b,b)?a:b; float d=max(abs(g.x),abs(g.x)*.5+abs(g.y)*.8660254); m=smoothstep(.38,.42,d); e=smoothstep(.455,.485,d)*.7; }
+ else if(tur>.5){ float v=.5+.5*sin((r.x*.9+r.y*.35+(ns(vec3(r*1.3,3))-.5)*1.8)*6.2832); m=smoothstep(.58,.68,v+(ns(vec3(r*.9,9))-.5)*.35); }
+ else { float p=ns(vec3(q*olc*.045,mv+3.))*.6+ns(vec3(q*olc*.11,mv+9.))*.4; m=smoothstep(.38,.62,p); e=clamp(1.-abs(p-.5)*16.,0.,1.); }
+ return vec2(m,e); }
 void main(){ float k=floor(vR.a+.5); vec3 n=normalize(vN), g=normalize(GOZ-vP), a=vR.rgb*vR.rgb;
  if(k==1.){ cik=vec4(vR.rgb,1.); return; }
  if(k==4.){ cik=vec4(0.,0.,0.,.34*smoothstep(.5,.05,length(vL.xz))); return; }
- if(k!=3.){ float w=k==0.?0.:1.; vec2 q=vL.xy+vL.z*vec2(.83,.41); if(w>0.){ float d=texture(T,vec3(q*1.9,8.)).r,e=texture(T,vec3(q*2.7+.37,8.)).r; a*=mix(mix(1.,.74,smoothstep(.5,.53,d)),1.14,smoothstep(.55,.58,e)); }
+ vec3 parilti=vec3(0.); float cila=1.;
+ if(k>9.){ int d=int(mod(k-10.,20.))*4; float bol=floor((k-10.)/20.); vec4 A=DS[d],B=DS[d+1],C=DS[d+2],P=DS[d+3]; vec3 ln=abs(cross(dFdx(vL),dFdy(vL))); vec2 q=(ln.x>ln.y&&ln.x>ln.z?vL.zy:ln.y>ln.z?vL.zx:vL.xy)*100.+200.;
+  if(bol==1.){ a=B.rgb*.3+.004; k=0.; } else { vec2 m=desen(q,A.w,P.z,ZAMAN*P.w); a=mix(A.rgb,B.rgb,m.x); if(bol==2.) a=mix(a,vec3(.2),.3); parilti=C.rgb*m.y*P.x*.16; k=3.; cila=mix(.95,.45,P.y); } }
+ else if(k!=3.){ float w=k==0.?0.:1.; vec2 q=vL.xy+vL.z*vec2(.83,.41); if(w>0.){ float d=texture(T,vec3(q*1.9,8.)).r,e=texture(T,vec3(q*2.7+.37,8.)).r; a*=mix(mix(1.,.74,smoothstep(.5,.53,d)),1.14,smoothstep(.55,.58,e)); }
   float doku=texture(T,vec3(q*11.,9.)).r, kiv=texture(T,vec3(q*vec2(1.6,3.4),8.)).r*w; a*=.68+.42*doku;
   vec3 x=dFdx(vP),y=dFdy(vP),r1=cross(y,n),r2=cross(n,x); float h=kiv*.026+doku*.0012,dt=dot(x,r1); n=normalize(abs(dt)*n-(1.-smoothstep(6.,22.,length(vP-GOZ)))*sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)); a*=mix(.72,1.05,n.y*.5+.5); }
  vec3 h=normalize(g+GUNES); float asin=0.,kir=texture(T,vec3((vL.xy+vL.z*vec2(.83,.41))*7.,8.)).r;
  if(k==3.||k==0.){ float yak=1.-smoothstep(2.,7.,length(vP-GOZ)), eg=length(fwidth(vN))/(length(fwidth(vP))+1e-5); asin=smoothstep(25.,140.,eg)*smoothstep(.38,.62,kir)*yak*(k==3.?1.:.35); a=mix(a*(k==3.?.62+.6*kir:.84+.32*kir),vec3(.3,.29,.27),asin*.75); }
  vec3 c=isikla(a,n,vP,.9);
- if(k==3.||k==0.){ float pr=k==3.?1.:.3, fr=pow(1.-max(dot(n,g),0.),4.), sn=max(dot(n,GUNES),0.)>0.?1.:0.; vec3 y=reflect(-g,n); vec3 yan=mix(YER,GOK*1.2,smoothstep(-.35,.5,y.y)); c+=pr*(ISIK*sn*(.3+asin*.5)*pow(max(dot(n,h),0.),mix(22.,70.,kir))+yan*(.045+.45*fr)*(.5+kir)); }
+ if(k==3.||k==0.){ float pr=(k==3.?1.:.3)*cila, fr=pow(1.-max(dot(n,g),0.),4.), sn=max(dot(n,GUNES),0.)>0.?1.:0.; vec3 y=reflect(-g,n); vec3 yan=mix(YER,GOK*1.2,smoothstep(-.35,.5,y.y)); c+=pr*(ISIK*sn*(.3+asin*.5)*pow(max(dot(n,h),0.),mix(22.,70.,kir))+yan*(.045+.45*fr)*(.5+kir)); }
  else if(k==2.||k>5.) c+=GOK*.05*pow(1.-max(dot(n,g),0.),3.);
  float kenar=pow(1.-max(dot(n,g),0.),2.5); if(k==6.) c+=vec3(.8,.12,.06)*kenar*.22; if(k==7.) c+=vec3(.08,.32,.8)*kenar*.22;
- cik=vec4(son(c,vP),1.); }`;
+ c+=parilti; cik=vec4(son(c,vP),1.); }`;
 const VS_GOK = `#version 300 es
 uniform vec3 S,U,F; out vec3 d; void main(){ vec2 q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); d=F+S*q.x+U*q.y; gl_Position=vec4(q,1.,1.); }`;
 const FS_GOK = ORTAK + `uniform vec3 UST; uniform float BULUT; in vec3 d;
@@ -189,6 +214,7 @@ class Motor {
     if (!gl) throw new Error("webgl2");
     this.tuval = tuval; this.kalite = 1;
     this.dunya = this.program(VS_DUNYA, FS_DUNYA); this.parca = this.program(VS_PARCA, FS_PARCA);
+    const ds = new Float32Array(192); DESEN.forEach((d, i) => { if (i) ds.set([...d[1], d[5], ...d[2], 0, ...d[3], 0, ...d[4]], i * 16); }); gl.uniform4fv(this.parca.u["DS[0]"], ds); this.desen = 0;
     this.gok = this.program(VS_GOK, FS_GOK); this.golge = this.program(VS_GOLGE, FS_GOLGE); this.pgolge = this.program(VS_PGOLGE, FS_GOLGE);
     const d = dokuUret(), t = this.doku = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, d.N, d.N, d.KAT);
@@ -221,6 +247,7 @@ class Motor {
     gl.bindVertexArray(null); return { vao, k, veri, n: 0, kose: v.length / 6, EN };
   }
   ekle(ad, m, r, tur) {
+    if (this.desen && tur !== 1 && !(r[0] < .4 && r[2] > .8)) tur = 10 + this.desen + (r[0] < .16 ? 20 : tur === 3 && r[0] < .31 ? 40 : 0); // desenli silahin parcasi: govde, plastik, celik
     const y = this.yigin[ad]; if (y.n >= y.EN) return; const o = y.n++ * 16, v = y.veri;
     for (let i = 0; i < 12; i++) v[o + i] = m[i]; v[o+12] = r[0]; v[o+13] = r[1]; v[o+14] = r[2]; v[o+15] = tur;
   }
@@ -246,7 +273,7 @@ class Motor {
     const gl = this.gl, u = p.u, t = this.tema; gl.useProgram(p.p);
     if (u.VP) gl.uniformMatrix4fv(u.VP, false, VP); if (u.SM) gl.uniformMatrix4fv(u.SM, false, this.SM); if (u.SM2) gl.uniformMatrix4fv(u.SM2, false, this.SM2);
     const v = (n, x) => { if (u[n]) gl.uniform3fv(u[n], x); }; v("GOZ", goz); v("GUNES", this.gunes); v("ISIK", t.isik); v("GOK", t.gok); v("YER", t.yer); v("UFUK", t.ufuk); v("UST", t.ust);
-    if (u.SIS) gl.uniform1f(u.SIS, t.sis); if (u.BULUT) gl.uniform1f(u.BULUT, t.bulut);
+    if (u.SIS) gl.uniform1f(u.SIS, t.sis); if (u.BULUT) gl.uniform1f(u.BULUT, t.bulut); if (u.ZAMAN) gl.uniform1f(u.ZAMAN, performance.now() / 1000 % 600);
   }
   yukle(adlar) { const gl = this.gl; for (const ad of adlar) { const y = this.yigin[ad]; if (y.n) { gl.bindBuffer(gl.ARRAY_BUFFER, y.k); gl.bufferSubData(gl.ARRAY_BUFFER, 0, y.veri, 0, y.n * 16); } } }
   // Askerlerin golgesi: oyuncunun cevresindeki alan her karede yeniden cizilir
@@ -256,7 +283,7 @@ class Motor {
     this.SM2 = mat4Carp([1/R,0,0,0, 0,1/R,0,0, 0,0,-1/30,0, 0,0,-1,1], bakis(o.map((x, i) => x + g[i] * 30), s, u, f));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo2); gl.viewport(0, 0, 1024, 1024); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(this.pgolge.p); gl.uniformMatrix4fv(this.pgolge.u.VP, false, this.SM2); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
     if (this.kalite > .62) for (const ad of PARCALAR) { const y = this.yigin[ad]; if (y.n) { gl.bindVertexArray(y.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, y.kose, y.n); } }
-    gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (this.kalite > .62 && this.askerler) this.askerler(true, this.SM2); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   kopyalar(VP, goz, adlar) {
     const gl = this.gl; this.hazirla(this.parca, VP, goz);
@@ -268,15 +295,15 @@ class Motor {
     const gl = this.gl, W = this.tuval.width, H = this.tuval.height, oran = W / H, V = bakis(kam.goz, kam.s, kam.u, kam.f);
     const VP = mat4Carp(perspektif(kam.tanY, oran, .06, 260), V);
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); sahne(); this.yukle([...PARCALAR, "leke"]); this.askerGolgesi(kam); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.golgeDoku2);
-    gl.viewport(0, 0, W, H); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.viewport(0, 0, W, H); gl.disable(gl.CULL_FACE); gl.depthMask(true); if (kam.sade) { gl.clearColor(...kam.sade, 1); gl.clear(gl.COLOR_BUFFER_BIT); } gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.doku); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.golgeDoku);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    this.hazirla(this.dunya, VP, kam.goz); gl.bindVertexArray(this.hVao); gl.drawArrays(gl.TRIANGLES, 0, this.hKose);
-    this.kopyalar(VP, kam.goz, PARCALAR);
+    if (!kam.sade) { this.hazirla(this.dunya, VP, kam.goz); gl.bindVertexArray(this.hVao); gl.drawArrays(gl.TRIANGLES, 0, this.hKose); }
+    this.kopyalar(VP, kam.goz, PARCALAR); if (this.askerler) this.askerler(false, VP, kam.goz, true); if (kam.sade) return;
     this.hazirla(this.gok, VP, kam.goz); const g = this.gok.u; gl.uniform3fv(g.S, kam.s.map(x => x * kam.tanY * oran)); gl.uniform3fv(g.U, kam.u.map(x => x * kam.tanY)); gl.uniform3fv(g.F, kam.f);
     gl.bindVertexArray(this.bosVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this.kopyalar(VP, kam.goz, ["leke"]); gl.depthMask(true); gl.disable(gl.BLEND);
-    if (elCiz) { gl.clear(gl.DEPTH_BUFFER_BIT); elCiz(); this.yukle(PARCALAR); this.kopyalar(mat4Carp(perspektif(.52, oran, .01, 10), V), kam.goz, PARCALAR); }
+    if (elCiz) { gl.clear(gl.DEPTH_BUFFER_BIT); elCiz(); this.yukle(PARCALAR); const VE = mat4Carp(perspektif(.52, oran, .01, 10), V); this.kopyalar(VE, kam.goz, PARCALAR); if (this.askerler) this.askerler(false, VE, kam.goz, true); }
   }
 }
 
@@ -341,7 +368,7 @@ function haritaOrgu(h) {
   for (let cz = 0; cz < D; cz++) for (let cx = 0; cx < W; cx++) {
     const c = h.harf[cz * W + cx], y = h.yuk(cx, cz), x0 = cx * H, z0 = cz * H, x1 = x0 + H, z1 = z0 + H;
     if (!y) { dort([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],[0,1,0],[[x0/7,z0/7],[x1/7,z0/7],[x1/7,z1/7],[x0/7,z1/7]],1,t.zemin,[kose(cx,cz),kose(cx+1,cz),kose(cx+1,cz+1),kose(cx,cz+1)]); continue; }
-    const bina = c === "#" || c === "B", sandik = c === "c" || c === "C", renk = MAVI[(cx * 7 + cz * 3) % 4];
+    const bina = c === "#" || c === "B" || c === "K", sandik = c === "c" || c === "C", renk = MAVI[(cx * 7 + cz * 3) % 4];
     if (bina) dort([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],[0,1,0],[[x0/6,z0/6],[x1/6,z0/6],[x1/6,z1/6],[x0/6,z1/6]],1,t.cati,DUZ);
     if (sandik) { // sandiklar ust uste durur
       dort([[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],[0,1,0],TAM,1,t.zemin,[.6,.6,.6,.6]);
@@ -361,7 +388,7 @@ function haritaOrgu(h) {
       const serit = (s0, s1, d, k, r2) => { const A = p(a, 0, 0), B = p(b, 0, d); kutu(Math.min(A[0],B[0]), s0, Math.min(A[2],B[2]), Math.max(A[0],B[0]), s1, Math.max(A[2],B[2]), k, r2, 3); };
       serit(0, .42, .07, 2, TAS); serit(y - .28, y + .06, .16, 9, TAS);
       const sans = ras(), orta = a + 1, levha = (s0, s1, q0, q1, k, r2) => { const A = p(s0, 0, 0), B = p(s1, 0, .06); kutu(Math.min(A[0],B[0]), q0, Math.min(A[2],B[2]), Math.max(A[0],B[0]), q1, Math.max(A[2],B[2]), k, r2); };
-      if (c === "B" && sans < .34) { levha(orta - .55, orta + .55, 2.9, 4.2, 6, [1,1,1]); const A = p(orta - .7, 0, 0), B = p(orta + .7, 0, .2); kutu(Math.min(A[0],B[0]), 2.76, Math.min(A[2],B[2]), Math.max(A[0],B[0]), 2.88, Math.max(A[2],B[2]), 9, TAS, 3); }
+      if ((c === "B" || c === "K") && sans < .34) { levha(orta - .55, orta + .55, 2.9, 4.2, 6, [1,1,1]); const A = p(orta - .7, 0, 0), B = p(orta + .7, 0, .2); kutu(Math.min(A[0],B[0]), 2.76, Math.min(A[2],B[2]), Math.max(A[0],B[0]), 2.88, Math.max(A[2],B[2]), 9, TAS, 3); }
       if (c === "B" && sans > .84) levha(orta - .55, orta + .55, .02, 2.25, 7, [1,1,1]);
       if (c === "#" && sans > .9) levha(orta - .5, orta + .5, 1.6, 2.7, 6, [1,1,1]);
     }
@@ -369,10 +396,10 @@ function haritaOrgu(h) {
   // Binalarin catisi: kar ya da kiremit; col evinde korkuluk
   const al = new Uint8Array(W * D);
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
-    if (al[z*W+x] || h.harf[z*W+x] !== "B") continue; let x2 = x, z2 = z; while (h.harf[z*W+x2+1] === "B") x2++;
-    while (z2 + 1 < D && [...h.harf.slice((z2+1)*W+x, (z2+1)*W+x2+1)].every(k => k === "B")) z2++;
+    if (al[z*W+x] || !"BK".includes(h.harf[z*W+x])) continue; const T = h.harf[z*W+x]; let x2 = x, z2 = z; while (h.harf[z*W+x2+1] === T) x2++;
+    while (z2 + 1 < D && [...h.harf.slice((z2+1)*W+x, (z2+1)*W+x2+1)].every(k => k === T)) z2++;
     for (let q = z; q <= z2; q++) for (let w = x; w <= x2; w++) al[q*W+w] = 1;
-    const e = .35, a = x*H-e, b = (x2+1)*H+e, c = z*H-e, d = (z2+1)*H+e, y = BOY.B + .05, en = Math.min(b-a, d-c) / 2, u = y + en * .55, mx = (a+b)/2, mz = (c+d)/2;
+    const e = .35, a = x*H-e, b = (x2+1)*H+e, c = z*H-e, d = (z2+1)*H+e, y = BOY[T] + .05, en = Math.min(b-a, d-c) / 2, u = y + en * (T === "K" ? 2.1 : .55), mx = (a+b)/2, mz = (c+d)/2;
     if (t.agac === "palmiye") { const s = [t.duvar[0]*.95,t.duvar[1]*.92,t.duvar[2]*.9]; kutu(a+e,y,c+e,b-e,y+.55,c+e+.3,0,s,5); kutu(a+e,y,d-e-.3,b-e,y+.55,d-e,0,s,5); kutu(a+e,y,c+e,a+e+.3,y+.55,d-e,0,s,5); kutu(b-e-.3,y,c+e,b-e,y+.55,d-e,0,s,5); }
     else { const p1 = b-a > d-c ? [a+en,u,mz] : [mx,u,c+en], p2 = b-a > d-c ? [b-en,u,mz] : [mx,u,d-en], A=[a,y,c],B=[b,y,c],C=[b,y,d],E=[a,y,d];
       if (b-a > d-c) { ucgen(A,B,p2,t.catiKat,t.cati,3); ucgen(A,p2,p1,t.catiKat,t.cati,3); ucgen(E,C,p2,t.catiKat,t.cati,3); ucgen(E,p2,p1,t.catiKat,t.cati,3); ucgen(A,E,p1,t.catiKat,t.cati,3); ucgen(B,C,p2,t.catiKat,t.cati,3); }

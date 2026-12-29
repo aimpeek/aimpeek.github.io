@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="../simge.png">
 <link rel="apple-touch-icon" href="../simge.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="oyun.css?6">
+<link rel="stylesheet" href="oyun.css?13">
 </head>
 <body>
 <div id="app">
@@ -25,6 +25,7 @@
   <div id="hud" hidden>
     <canvas id="radar" width="180" height="114"></canvas>
     <div id="skor"><b id="skBiz">0</b><span id="sure">8:00</span><b id="skOnlar">0</b></div>
+    <canvas id="pusula" width="520" height="44"></canvas>
     <div id="akis"></div>
     <div id="art"><i></i><i></i><i></i><i></i></div>
     <div id="isabet"></div>
@@ -33,41 +34,36 @@
     <div id="haber"></div>
     <div id="davet" hidden><b></b><button>ARKADAŞ ÇAĞIR</button></div>
     <div id="tuslar">
-      <div id="kol"><i></i></div>
-      <div class="pad ates" data-k="ates">ATEŞ</div>
-      <div class="pad ates2" data-k="ates">ATEŞ</div>
-      <div class="pad nisan" data-k="nisan">NİŞAN</div>
-      <div class="pad zipla" data-k="zipla">ZIPLA</div>
-      <div class="pad egil" data-k="egil">EĞİL</div>
-      <div class="pad doldur" data-k="doldur">DOLDUR</div>
-      <div class="pad silah" data-k="silah">SİLAH</div>
+      <div id="kol"><u></u><u></u><u></u><u></u><i></i></div>
+      <div class="pad ates" data-k="ates" aria-label="Ateş"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(45 24 24)"><path class="uc" d="M18 17c0-7 3-13 6-15 3 2 6 8 6 15z"/><path d="M17 19h14v20H17zM16 41h16v4H16z"/></g></svg></div>
+      <div class="pad ates2" data-k="ates" aria-label="Ateş"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(45 24 24)"><path class="uc" d="M18 17c0-7 3-13 6-15 3 2 6 8 6 15z"/><path d="M17 19h14v20H17zM16 41h16v4H16z"/></g></svg></div>
+      <div class="pad nisan" data-k="nisan" aria-label="Nişan al"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="ciz" d="M24 9a15 15 0 1 0 .01 0M24 3v13M24 32v13M3 24h13M32 24h13"/><circle cx="24" cy="24" r="2.6"/></svg></div>
+      <div class="pad zipla" data-k="zipla" aria-label="Zıpla"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="28" cy="8" r="5"/><path class="kalin" d="M26 16 22 28M25 18l10 5 5-7M24 18l-9 4-3 8M22 28l9 4-2 10M21 28l-8 6-7-3"/></svg></div>
+      <div class="pad egil" data-k="egil" aria-label="Eğil"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="9" r="5"/><path class="kalin" d="M20 17 18 31M20 19l8 6 8-3M18 31l11-1 1 13M18 31 12 42h-6"/><path class="ciz" d="M27 21h18"/></svg></div>
+      <div class="pad doldur" data-k="doldur" aria-label="Doldur"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 19c0-4 2-7 4-8 2 1 4 4 4 8v15h-8zM27 19c0-4 2-7 4-8 2 1 4 4 4 8v15h-8z"/><path class="ciz" d="M5 30A20 20 0 0 1 24 4M43 18a20 20 0 0 1-19 26"/><path d="m22 0 7 4-7 5zM26 39l-7 5 7 4z"/></svg></div>
       <div class="pad don solaDon" data-k="donSol" aria-label="Sola dön"><i></i></div>
       <div class="pad don sagaDon" data-k="donSag" aria-label="Sağa dön"><i></i></div>
     </div>
-    <button id="dur" aria-label="Durdur">II</button>
+    <div id="yuvalar"><div class="yuva"><span></span><b></b></div><div class="yuva"><span></span><b></b></div><div class="yuva"><span></span><b></b></div></div>
+    <button id="dur" aria-label="Durdur ve ayarlar"><svg viewBox="0 0 48 48"><path class="ciz" d="M8 13h32M8 24h32M8 35h32"/></svg></button>
+    <button id="mik" aria-label="Mikrofonu aç" aria-pressed="false"><svg viewBox="0 0 48 48"><rect x="17" y="4" width="14" height="25" rx="7"/><path class="ciz" d="M10 22a14 14 0 0 0 28 0M24 36v8M16 44h16"/><path class="ciz yok" d="M7 5l34 38"/></svg></button>
   </div>
 
   <section id="menu">
-    <b id="lobAd"></b>
-    <div id="lobSilah"><b></b><small></small></div>
-    <header>
-      <h1>AIM PEEK</h1>
-      <button id="sesAc"></button>
-      <button id="ayarAc">AYARLAR</button>
-      <span>Adın</span>
-      <button id="adYaz" aria-label="Adını değiştir"></button>
-      <button id="alistir"><small>ALIŞTIRMA</small>BAŞLAT</button>
-    </header>
-    <div class="orta">
-      <div class="satir" data-ad="nisangah"><h2>Nişangâh rengi</h2><div></div></div>
-      <div class="satir panel" data-ad="silah"><h2>SİLAHIN</h2><div></div></div>
+    <div id="profil"><button id="profilR" aria-label="Kıyafetini değiştir"></button><div><button id="adYaz" aria-label="Adını değiştir"></button><button id="sesAc"></button></div></div>
+    <h1>AIM PEEK</h1>
+    <button id="alistir"><small>ALIŞTIRMA</small>BAŞLAT</button>
+    <div id="sol">
+      <button id="modKart"><small></small><b></b><em>DEĞİŞTİR</em></button>
+      <button id="oyna">BAŞLA</button>
     </div>
-    <div class="satir" data-ad="mod"><h2>OYUN MODU</h2><div></div></div>
-    <div class="alt">
-      <div class="satir" data-ad="harita"><h2>HARİTA</h2><div></div></div>
-      <div class="satir"><h2>ARKADAŞINLA</h2><div><button id="odaKur" class="sec">ODA KUR</button><button id="kodGir" class="sec">KOD YAZ</button></div></div>
-      <button id="oyna">MAÇ BUL</button>
+    <div id="sag">
+      <button id="silahKart"><span></span><b></b><small></small></button>
+      <button id="odaKur">ODA KUR</button>
+      <button id="kodGir">KOD YAZ</button>
     </div>
+    <nav id="altMenu"><button id="ayarAc">AYARLAR</button><button data-s="nisangah">NİŞANGÂH</button><button data-s="silah">SİLAH</button><button data-s="kask">KASK</button><button data-s="giysi">GİYSİ</button></nav>
+    <aside id="envanter" hidden><div id="kutular"></div><div id="sekmeler"></div><button id="envKapat" aria-label="Kapat">×</button></aside>
   </section>
 
   <section id="pano" class="kutu" hidden>
@@ -81,8 +77,10 @@
   </section>
   <p id="hata" hidden></p>
 </div>
-<script src="motor.js?6"></script>
-<script src="oyun.js?6"></script>
-<script src="ag.js?6"></script>
+<script src="motor.js?13"></script>
+<script src="oyun.js?13"></script>
+<script src="asker.js?13"></script>
+<script src="konus.js?13"></script>
+<script src="ag.js?13"></script>
 </body>
 </html>
